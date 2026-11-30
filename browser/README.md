@@ -287,6 +287,8 @@ Im Pausen- und Niederlagenbildschirm erklärt das **Feldhandbuch** die Gegnertyp
 
 In der Nachtwache stehen die Werkstattbereiche direkt am Anfang. Das einklappbare **Einsatzbriefing** zeigt auch geschlossen Welle, Formation, Stellung, Wetter, Vertrag und EMP-Vorrat; erhöhter Gegnerschaden und Vertragsrisiken bleiben sichtbar. Neue Funkmeldungen, Rettungsantworten, Outfits und Baupläne werden ebenfalls in der Zusammenfassung angekündigt. Die ausführliche Gegneraufklärung und Einsatzwahl liegen im geöffneten Briefing.
 
+Menüs lassen sich mit Tab durchlaufen und mit den Pfeiltasten scrollen. Enter oder Leertaste betätigen den fokussierten Knopf; eine Nachtwache-Welle beginnt erst über ihren Startknopf.
+
 Nach einem Treffer ist Noa **0,65 Sekunden** vor weiterem Schaden geschützt (zuvor 1,1 Sekunden). Die eigenen Schutzzeiten von Ausweichschritt und Neustart bleiben davon unabhängig.
 
 Auf Touch-Geräten gibt es zusätzliche Tasten einschließlich Waffenwechsel. Querformat empfiehlt sich. Ton ist anfangs aus und lässt sich in der Kopfzeile einschalten. Musik, Atmosphäre und Effekte halten bei Pause oder Stummschaltung an. Ein Fensterwechsel pausiert das laufende Spiel. Storyszenen berücksichtigen reduzierte Bewegung. Laufbilder haben eine gemeinsame Fußlinie und folgen der zurückgelegten Strecke.

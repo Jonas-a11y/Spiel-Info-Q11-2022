@@ -421,7 +421,9 @@ window.addEventListener('keydown', event => {
   if ($('replace-run').open) return;
   if (event.target instanceof HTMLSelectElement) return;
   if (event.target instanceof HTMLElement && event.target.closest('button, summary, a') && ['Space', 'Enter'].includes(event.code)) return;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'].includes(event.code)) event.preventDefault();
+  if (event.code === 'Escape'
+    || game.phase === 'playing' && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)
+    || game.phase === 'story' && event.code === 'Space') event.preventDefault();
   pressKey(event.code, event.repeat);
 });
 window.addEventListener('keyup', event => keys.delete(event.code));
