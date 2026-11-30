@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,4 +34,24 @@ test('the deployable package is clean, self-contained and resolves references be
   for (const file of filesIn(join(root, 'browser/assets')).filter(file => /\.(png|mp3|wav)$/.test(file))) {
     check('./assets/' + file.slice(join(root, 'browser/assets').length + 1), file, true);
   }
+});
+
+test('a changed release versions every script, module import and stylesheet with one content identifier', () => {
+  const fixture = mkdtempSync(join(tmpdir(), 'flucht-release-'));
+  try {
+    cpSync(join(root, 'browser'), join(fixture, 'browser'), { recursive: true });
+    const build = () => execFileSync('python3', ['browser/tools/build_site.py'], { cwd: fixture });
+    const page = () => readFileSync(join(fixture, 'dist/index.html'), 'utf8');
+    const version = () => page().match(/main\.mjs\?v=([a-f0-9]+)/)[1];
+    build(); const first = version(); build(); assert.equal(version(), first, 'identical content keeps the cache key');
+    writeFileSync(join(fixture, 'browser/style.css'), '\nbody { color: #fff; }', { flag: 'a' });
+    build(); const changed = version(); assert.notEqual(changed, first);
+    for (const file of filesIn(join(fixture, 'dist'))) {
+      if (!/\.(html|mjs)$/.test(file)) continue;
+      const source = readFileSync(file, 'utf8');
+      const references = file.endsWith('.html') ? [...source.matchAll(/(?:src|href)="(\.\/[^"#]+\.(?:mjs|css)(?:\?[^"#]+)?)"/g)]
+        : [...source.matchAll(/from\s+['"]([^'"]+\.mjs(?:\?[^'"]+)?)['"]/g)];
+      for (const [, reference] of references) assert.equal(new URL(reference, 'https://example.test/').search, '?v=' + changed, reference);
+    }
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
 });
