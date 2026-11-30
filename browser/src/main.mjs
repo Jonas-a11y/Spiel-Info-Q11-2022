@@ -386,6 +386,7 @@ function pause() {
 }
 
 function pressKey(code, repeat = false) {
+  if (!assets) return;
   if (game.phase === 'story') {
     if (!repeat && (code === 'Space' || code === 'Enter')) advanceStory();
     if (!repeat && code === 'Escape') finishStory();
@@ -632,11 +633,11 @@ function updateHud() {
   const showNotice = game.phase === 'playing' && game.notice && game.notice.until > game.time;
   $('notice').hidden = !showNotice;
   if (showNotice && $('notice').textContent !== game.notice.text) $('notice').textContent = game.notice.text;
-  $('damage-flash').classList.toggle('visible', flash > 0);
 }
 
 let previous = performance.now();
 let accumulator = 0;
+let hudPhase;
 const FIXED_STEP = 1 / 120;
 function frame(now) {
   const elapsed = Math.min((now - previous) / 1000, 0.1);
@@ -669,7 +670,10 @@ function frame(now) {
   } else accumulator = 0;
   flash = Math.max(0, flash - elapsed);
   updatePhase();
-  updateHud();
+  if (game.phase === 'playing' || game.phase === 'workshop' || hudPhase !== game.phase) {
+    updateHud(); hudPhase = game.phase;
+  }
+  $('damage-flash').classList.toggle('visible', flash > 0);
   audio.update(game, elapsed);
   if (game.phase === 'story' || (game.phase === 'complete' && !game.level.customArena)) {
     sceneTime += elapsed; dialogueTime += elapsed;
