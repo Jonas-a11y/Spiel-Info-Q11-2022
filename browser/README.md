@@ -291,7 +291,7 @@ Menüs lassen sich mit Tab durchlaufen und mit den Pfeiltasten scrollen. Enter o
 
 Nach einem Treffer ist Noa **0,65 Sekunden** vor weiterem Schaden geschützt (zuvor 1,1 Sekunden). Die eigenen Schutzzeiten von Ausweichschritt und Neustart bleiben davon unabhängig.
 
-Auf Touch-Geräten gibt es zusätzliche Tasten einschließlich Waffenwechsel. Querformat empfiehlt sich. Ton ist anfangs aus und lässt sich in der Kopfzeile einschalten. Musik, Atmosphäre und Effekte halten bei Pause oder Stummschaltung an. Ein Fensterwechsel pausiert das laufende Spiel. Storyszenen berücksichtigen reduzierte Bewegung. Laufbilder haben eine gemeinsame Fußlinie und folgen der zurückgelegten Strecke.
+Auf Touch-Geräten gibt es zusätzliche Tasten einschließlich Waffenwechsel. Querformat empfiehlt sich. Ton ist anfangs aus und lässt sich in der Kopfzeile einschalten. Effektdateien laden im Hintergrund; eine stockende Soundanfrage hält den Spielstart nicht auf. Musik, Atmosphäre und Effekte halten bei Pause oder Stummschaltung an. Ein Fensterwechsel pausiert das laufende Spiel. Storyszenen berücksichtigen reduzierte Bewegung. Laufbilder haben eine gemeinsame Fußlinie und folgen der zurückgelegten Strecke.
 
 ## Aufbau und Assets
 

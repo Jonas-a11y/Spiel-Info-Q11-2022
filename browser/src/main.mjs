@@ -698,6 +698,7 @@ try {
   $('sound-button').disabled = false;
   updateSoundButton();
   $('load-status').textContent = 'Acht Kapitel · Waffen entwickeln · Nachtwache freischalten';
+  audio.loaded.then(updateSoundButton);
   updatePhase();
   if (new URLSearchParams(location.search).get('arena') === 'custom') {
     try { startGame(customArenaLevel(parseArena(sessionStorage.getItem(arenaPlayKey)))); }

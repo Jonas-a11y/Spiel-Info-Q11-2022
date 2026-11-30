@@ -14,9 +14,36 @@ test('a failed optional sound request leaves the game loadable and keeps sound o
   globalThis.localStorage = { getItem: () => null };
   try {
     const audio = await loadAudio();
+    await audio.loaded;
     assert.equal(audio.missingSamples, 1);
     assert.equal(audio.enabled, false);
   } finally {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
+    }
+  }
+});
+
+test('a stalled optional sound does not delay game initialization', async () => {
+  const original = { fetch: globalThis.fetch, Audio: globalThis.Audio, localStorage: globalThis.localStorage };
+  let release, available = false;
+  const stalled = new Promise(resolve => { release = resolve; });
+  globalThis.fetch = async () => { await stalled; return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) }; };
+  globalThis.Audio = class { pause() {} play() { throw new Error('Loading must not start playback'); } };
+  globalThis.localStorage = { getItem: () => null };
+  const loading = loadAudio().then(audio => { available = true; return audio; });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(available, true);
+    const audio = await loading;
+    audio.setPhase('playing');
+    assert.equal(audio.enabled, false);
+    release();
+    await audio.loaded;
+    assert.equal(audio.missingSamples, 0);
+  } finally {
+    release();
+    await loading;
     for (const [key, value] of Object.entries(original)) {
       if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
     }

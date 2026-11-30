@@ -5,18 +5,21 @@ const recordings = { shot: 'shot.mp3', jump: 'jump.mp3', hit: 'hit.mp3', empty: 
   steam: 'steam.mp3', radio: 'radio-static.mp3', beacon: 'beacon.mp3' };
 
 export async function loadAudio() {
-  const recordingsLoaded = await Promise.allSettled(Object.entries(recordings).map(async ([name, file]) => {
+  const recordingsLoaded = Promise.allSettled(Object.entries(recordings).map(async ([name, file]) => {
     const response = await fetch('./assets/audio/' + file);
     if (!response.ok) throw new Error('Sound konnte nicht geladen werden: ' + name);
     return [name, await response.arrayBuffer()];
   }));
-  return new GameAudio(recordingsLoaded.filter(result => result.status === 'fulfilled').map(result => result.value));
+  return new GameAudio(recordingsLoaded.then(results => results.filter(result => result.status === 'fulfilled').map(result => result.value)));
 }
 
 class GameAudio {
   constructor(encoded) {
-    this.encoded = encoded;
-    this.missingSamples = Object.keys(recordings).length - encoded.length;
+    this.missingSamples = 0;
+    this.loaded = encoded.then(samples => {
+      this.encoded = samples;
+      this.missingSamples = Object.keys(recordings).length - samples.length;
+    });
     this.enabled = false;
     try { this.enabled = localStorage.getItem('flucht-sound') === 'on'; } catch { /* Sound stays opt-in. */ }
     this.phase = 'menu';
@@ -30,6 +33,7 @@ class GameAudio {
     if (!this.enabled) return;
     if (!this.context) { this.context = new AudioContext(); this.createOutput(); }
     await this.context.resume();
+    await this.loaded;
     this.ready ??= Promise.all(this.encoded.map(async ([name, bytes]) =>
       [name, await this.context.decodeAudioData(bytes.slice(0))]));
     this.buffers = Object.fromEntries(await this.ready);
