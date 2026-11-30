@@ -18,6 +18,7 @@
         <a id="editor-return" href="./editor.html" hidden>↖ EDITOR</a>
         <button id="sound-button" type="button" disabled aria-pressed="true" aria-label="Ton einschalten">TON AUS</button>
         <button id="fullscreen-button" type="button" aria-label="Vollbild einschalten">⛶ <span>VOLLBILD</span></button>
+        <button id="map-button" type="button" hidden aria-label="Karte und Auftrag öffnen">M · KARTE</button>
         <button id="pause-button" type="button" disabled aria-label="Spiel pausieren">Ⅱ</button>
       </nav>
     </header>
@@ -88,12 +89,14 @@
           <dl id="results" class="results" hidden></dl>
           <div id="workshop" class="workshop" hidden>
             <p id="build-stats" class="build-stats"></p><div id="build-stacks" class="build-stacks"></div>
+            <nav id="workshop-tabs" class="workshop-tabs" aria-label="Werkstattbereiche" hidden></nav>
+            <details id="mission-briefing" class="mission-briefing" hidden><summary><strong id="briefing-summary"></strong><span id="briefing-context"></span><span id="briefing-warning"></span><span id="briefing-news" hidden></span><small>EINSATZBRIEFING ÖFFNEN / SCHLIESSEN</small></summary>
             <div class="nightwatch-overview"><div id="wave-forecast" class="wave-forecast" hidden></div>
             <div id="nightwatch-briefing" class="nightwatch-briefing" hidden></div></div>
             <details id="wave-intel" class="field-guide wave-intel" hidden><summary id="wave-intel-summary"></summary><dl id="wave-intel-entries"></dl></details>
             <details id="sortie-planning" class="sortie-planning" hidden><summary id="sortie-summary"></summary><p id="weather-forecast"></p><div id="contract-options" class="contract-options" role="group" aria-label="Einsatzrisiko für die nächste Welle"></div><p class="shop-note">Freiwillig ab Welle 4. Nur für die nächste Welle; danach wieder Sicherer Kanal. Die Prämie gibt es beim Wellenabschluss.</p></details>
-            <nav id="workshop-tabs" class="workshop-tabs" aria-label="Werkstattbereiche" hidden></nav>
-            <div id="workshop-loadout" class="workshop-columns"><section><h3 class="shop-heading">ARSENAL / DREI ENTWICKLUNGSSTUFEN</h3><div id="workshop-arsenal"></div></section>
+            </details>
+            <div id="workshop-loadout" class="workshop-columns" tabindex="-1" aria-label="Ausrüstung und Module"><section><h3 class="shop-heading">ARSENAL / DREI ENTWICKLUNGSSTUFEN</h3><div id="workshop-arsenal"></div></section>
             <section><h3 class="shop-heading">MODULE / STAPELBAR</h3><div id="workshop-items"></div>
               <div class="supply-actions"><button id="workshop-reroll" type="button"></button><button id="workshop-heal" type="button"></button></div>
               <p class="shop-note">Drei Angebote pro Werkstatt. Neue Module kosten Münzen; jeder weitere Wechsel kostet eine mehr. Waffenwechsel startet das Nachladen.</p>
@@ -103,8 +106,11 @@
             <p id="checkpoint-status" class="checkpoint-status" hidden></p>
             <p id="workshop-status" role="status"></p>
           </div>
-          <div id="journal" class="journal" hidden><span class="micro-label">LETZTE FUNKSPRÜCHE</span><div id="journal-entries"></div></div>
+          <div id="pause-content" hidden>
+          <section id="mission-plan" class="mission-plan" aria-label="Karte und Auftrag" hidden></section>
+          <details id="journal" class="journal" hidden><summary>FUNKPROTOKOLL</summary><div id="journal-entries"></div></details>
           <details id="field-guide" class="field-guide" hidden><summary>FELDHANDBUCH / GEGNER DIESES ABSCHNITTS</summary><dl id="field-guide-entries"></dl></details>
+          </div>
           <div id="save-controls" class="save-controls" hidden><p id="save-status-line" role="status"></p><button id="save-now" class="secondary" type="button">JETZT SICHERN</button><a href="./saves.html">SPIELSTÄNDE VERWALTEN ↗</a></div>
           <div class="state-actions"><p id="workshop-balance" class="eyebrow" role="status"></p><button id="primary-button" class="primary" type="button"></button>
           <button id="secondary-button" class="secondary" type="button">ZUM START</button></div>
@@ -129,7 +135,7 @@
     <section id="appearance" class="appearance" aria-label="Freischaltbare Outfits"><canvas id="skin-preview" width="48" height="72" aria-hidden="true"></canvas><div><label for="skin-select">NOAS OUTFIT · REIN KOSMETISCH</label><select id="skin-select"></select><span id="skin-progress"></span></div></section>
     <div id="controls" class="controls">
       <span><kbd>A</kbd><kbd>D</kbd> Laufen</span><span><kbd>LEER</kbd> Springen</span><span><kbd>SHIFT</kbd> Ducken</span><span><kbd>S</kbd> Plattform verlassen</span>
-      <span><kbd>MAUS</kbd><span class="or-key"> / <kbd>F</kbd></span> Schießen</span><span><kbd>Q</kbd> Ausweichen</span><span><kbd>E</kbd> Interagieren</span><span><kbd>R</kbd> Nachladen</span><span><kbd>1–4</kbd> Waffe</span><span class="nightwatch-control"><kbd>C</kbd> EMP</span><span class="nightwatch-control"><kbd>V</kbd> Geschützfokus</span><span><kbd>ESC</kbd> Pause</span>
+      <span><kbd>MAUS</kbd><span class="or-key"> / <kbd>F</kbd></span> Schießen</span><span><kbd>Q</kbd> Ausweichen</span><span><kbd>E</kbd> Interagieren</span><span><kbd>R</kbd> Nachladen</span><span><kbd>1–4</kbd> Waffe</span><span class="nightwatch-control"><kbd>C</kbd> EMP</span><span class="nightwatch-control"><kbd>V</kbd> Geschützfokus</span><span class="campaign-control"><kbd>M</kbd> Karte</span><span><kbd>ESC</kbd> Pause</span>
     </div>
     <nav id="touch-controls" class="touch-controls" aria-label="Touchsteuerung">
       <button type="button" data-key="KeyA" aria-label="Nach links laufen">◀</button>

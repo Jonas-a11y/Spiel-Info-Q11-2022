@@ -37,7 +37,8 @@ export const arenaPressures = [
 export function wavePlan(wave, contractId = 'steady', level) {
   const authored = level?.customArena?.mission.waves[wave - 1];
   const rank = authored ? arenaPressures[authored.pressure - 1].rank : wave;
-  const type = authored ? arenaFormations.find(type => type.id === authored.formation) : waveTypes[(wave - 1) % waveTypes.length];
+  const type = authored ? arenaFormations.find(type => type.id === authored.formation)
+    : wave >= 28 && wave % 10 === 8 ? arenaFormations.find(type => type.id === 'support') : waveTypes[(wave - 1) % waveTypes.length];
   if (authored) contractId = 'steady';
   const contract = contracts.find(item => item.id === contractId);
   const bastion = authored ? type.id === 'bastion' : wave >= 25 && wave % 10 === 5;

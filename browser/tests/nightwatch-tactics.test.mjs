@@ -104,13 +104,14 @@ test('a jammer stops a nearby turret after warning; EMP breaks the interference'
   assert.ok(game.events.filter(e => e.type === 'tower-shot').length > shots);
 });
 
-test('targeting chooses nearby, heavy or flying opponents and the setting survives upgrades', () => {
+test('targeting chooses nearby, heavy, flying or supporting opponents and the setting survives upgrades', () => {
   const targets = [
     { kind: 'mortar', x: 250, floor: 480, hp: 10, interval: 100 },
     { kind: 'mortar', x: 530, floor: 580, hp: 30, interval: 100 },
     { kind: 'drone', x: 180, floor: 370, hp: 10, interval: 100 },
+    { kind: 'mender', x: 530, floor: 330, hp: 10, interval: 100 },
   ];
-  for (const [mode, index] of [['near', 0], ['heavy', 1], ['air', 2]]) {
+  for (const [mode, index] of [['near', 0], ['heavy', 1], ['air', 2], ['support', 3]]) {
     const game = arena(1, targets); prepareShop(game, { x: 0 }); buildDefense(game, 'west-tower');
     assert.ok(setTargetMode(game, 'west-tower', mode)); buildDefense(game, 'west-tower');
     assert.equal(game.defenses[2].targetMode, mode); game.phase = 'playing'; advance(game, .6);

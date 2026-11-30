@@ -26,8 +26,9 @@ test('the objective points toward an active siege boss while preserving the wave
 });
 
 test('workshop intelligence describes the actual incoming machines including reinforcements and the final boss', () => {
-  for (const wave of [1, 6, 8, 11, 18, 20, 25, 35, 40]) {
+  for (const wave of [1, 6, 8, 11, 18, 20, 25, 28, 35, 38, 40]) {
     const game = createGame(nightwatch), roster = waveRoster(wavePlan(wave));
+    if (wave === 28 || wave === 38) assert.equal(wavePlan(wave).id, 'support');
     game.endless.wave = wave - 1; startWave(game);
     game.player.invincible = 1000;
     for (let tick = 0; tick < 12000 && game.phase === 'playing'; tick++) {

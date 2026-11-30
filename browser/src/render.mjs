@@ -1,6 +1,6 @@
 import { weaponStats } from './arsenal.mjs';
 import { exitReady, radiationActive, uplinkInRange, enemySpread } from './world.mjs';
-import { currentObjective } from './guidance.mjs';
+import { navigationObjective } from './guidance.mjs';
 import { drawClues, drawBreach, drawDevices, drawBeacon } from './setpieces.mjs';
 import { drawSapper } from './sapper.mjs';
 import { drawArena, arenaForWave } from './nightwatch-arenas.mjs';
@@ -408,7 +408,7 @@ function drawAtmosphere(ctx, game, camera, time) {
 }
 
 function drawObjective(ctx, game, camera) {
-  const target = currentObjective(game);
+  const target = navigationObjective(game);
   const tx = target.x - camera.x, ty = target.y - camera.y;
   if (tx >= 25 && tx <= VIEW_WIDTH - 25 && ty >= 25 && ty <= VIEW_HEIGHT - 25) return;
   const x = Math.max(26, Math.min(VIEW_WIDTH - 26, tx));

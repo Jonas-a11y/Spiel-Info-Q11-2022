@@ -33,7 +33,10 @@ export function renderWorkshop(game, saveGame) {
     saveGame();
     const replacement = selector && document.querySelector(selector);
     if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
-    else if (key && game.endless) document.querySelector('[data-shop-tab="' + (game.shop.tab || 'loadout') + '"]').focus({ preventScroll: true });
+    else if (selector) {
+      const fallback = game.endless ? document.querySelector('[data-shop-tab="' + (game.shop.tab || 'loadout') + '"]') : $('workshop-loadout');
+      fallback.focus({ preventScroll: true });
+    }
   };
   renderNightwatch(game, refresh);
   $('checkpoint-status').hidden = false;
@@ -96,6 +99,7 @@ export function renderWorkshop(game, saveGame) {
 function renderNightwatch(game, refresh) {
   const tab = game.endless ? game.shop.tab || 'loadout' : 'loadout';
   $('workshop-tabs').hidden = !game.endless;
+  $('mission-briefing').hidden = !game.endless;
   $('wave-forecast').hidden = !game.endless;
   $('nightwatch-briefing').hidden = !game.endless;
   $('sortie-planning').hidden = !game.endless || !!game.level.customArena?.mission.waves.length;
@@ -105,6 +109,18 @@ function renderNightwatch(game, refresh) {
   $('research').hidden = tab !== 'research';
   if (!game.endless) return;
   const plan = wavePlan(game.endless.wave + 1, game.endless.nextContract, game.level);
+  const briefing = $('mission-briefing');
+  if (briefing.dataset.wave !== String(plan.wave)) briefing.open = false;
+  briefing.dataset.wave = plan.wave;
+  $('briefing-summary').textContent = 'WELLE ' + plan.wave + ' / ' + plan.name + ' · ' + plan.total + ' GEGNER';
+  $('briefing-context').textContent = arenaForWave(plan.wave, game.level).name + ' · ' + conditionForWave(plan.wave, game.level).name
+    + ' · ' + plan.contract.name + ' · ' + (plan.contract.id === 'silent' ? 0 : pulseStats(game).charges) + ' EMP';
+  const warnings = [];
+  if (plan.damage > 1) warnings.push(plan.damage + '-FACHER GEGNERSCHADEN');
+  if (plan.rescueRequired) warnings.push('FUNKZIEL ERFORDERLICH');
+  if (plan.contract.id !== 'steady') warnings.push(plan.contract.description);
+  $('briefing-warning').textContent = warnings.join(' · ');
+  $('briefing-warning').hidden = warnings.length === 0;
   renderSortie(game, plan, refresh);
   renderIntel(plan);
   const operation = operationPlan(plan.wave), arena = arenaForWave(plan.wave, game.level);
@@ -186,6 +202,9 @@ function renderSortie(game, plan, refresh) {
 }
 function renderBriefing(game) {
   const state = game.endless, transmission = game.level.customArena?.mission.waves.length ? null : nightwatchTransmission(state.wave);
+  const news = [];
+  if (transmission) news.push('NEUER FUNK');
+  if (state.operation?.complete) news.push('RETTUNGSANTWORT');
   const [speaker, message] = transmission || ['MIRA', 'Wir bleiben auf Sendung. Prüfe deine Verteidigung, bevor du den nächsten Angriff freigibst.'];
   const briefing = $('nightwatch-briefing');
   const opened = briefing.dataset.wave === String(state.wave) ? briefing.querySelector('details').open : !!transmission || state.operation?.complete;
@@ -199,10 +218,16 @@ function renderBriefing(game) {
     if (state.report.coreReward) summary.append(node('span', '+1 BAUKERN GEBORGEN', 'core-reward'));
   }
   const outfit = skins.find(skin => skin.wave === state.wave);
-  if (outfit && !game.level.customArena) summary.append(node('span', 'OUTFIT VERFÜGBAR · ' + outfit.name.toUpperCase(), 'core-reward'));
+  if (outfit && !game.level.customArena) {
+    summary.append(node('span', 'OUTFIT VERFÜGBAR · ' + outfit.name.toUpperCase(), 'core-reward'));
+    news.push('OUTFIT: ' + outfit.name.toUpperCase());
+  }
   for (const type of turretTypes.filter(type => !game.level.customArena?.mission.waves.length && type.unlock > 0 && type.unlock === state.wave)) {
     summary.append(node('span', 'BAUPLAN GEBORGEN · ' + type.name.toUpperCase(), 'core-reward'));
+    news.push('BAUPLAN: ' + type.name.toUpperCase());
   }
+  $('briefing-news').textContent = news.join(' · ');
+  $('briefing-news').hidden = news.length === 0;
   summary.append(node('span', state.rescued + (state.rescued === 1 ? ' BOOT ANGEKOMMEN' : ' BOOTE ANGEKOMMEN')), node('span', 'NÄCHSTE WELLE: ' + (state.nextContract === 'silent' ? 0 : pulseStats(game).charges) + ' × EMP'));
   const details = node('details'); details.open = opened;
   details.append(node('summary', 'FUNK AUS DER INSELSTATION / ' + speaker), node('p', message));
@@ -244,7 +269,7 @@ function defenseCard(game, site, refresh) {
       select.append(...targetModes.map(mode => { const option = node('option', mode.name); option.value = mode.id; return option; }));
       select.value = site.targetMode || 'near';
       select.onchange = () => { setTargetMode(game, site.id, select.value); refresh(); document.querySelector('[data-target-mode="' + site.id + '"]').focus({ preventScroll: true }); };
-      label.append(select); card.append(label);
+      label.append(select); card.append(label, node('p', 'Ohne passendes Ziel feuert der Turm auf den nächsten Gegner. Eine Markierung mit V hat Vorrang.', 'shop-note'));
     }
     card.append(node('p', site.tier < 2 ? 'Spezialisierung ab Baustufe 2' : 'Spezialisierung / Umbau · 8 ◈'));
     for (const type of turretTypes) {

@@ -31,7 +31,7 @@ python3 browser/tools/build_site.py
 python3 -m http.server 8872 --bind 127.0.0.1 --directory dist
 ~~~
 
-Dann http://localhost:8872/ öffnen. Das Packskript ersetzt das erzeugte `dist/` vollständig; eigene Dateien dort nicht ablegen. Es nimmt nur die vier HTML-Seiten, Styles, JavaScript-Module, Arena-Vorlagen, Bilder, Tondateien und Originalquellenhinweise mit. `dist/` wird nicht eingecheckt. GitHub Actions lädt genau dieses Verzeichnis als Pages-Artefakt hoch. Die ursprüngliche Python-Fassung bleibt im Repository erhalten und gehört nicht zum Website-Paket.
+Dann http://localhost:8872/ öffnen. Das Packskript ersetzt das erzeugte `dist/` vollständig; eigene Dateien dort nicht ablegen. Es nimmt nur die vier HTML-Seiten, Styles, JavaScript-Module, Arena-Vorlagen, Bilder, Tondateien und Originalquellenhinweise mit. JavaScript- und Stylesheet-Adressen erhalten eine gemeinsame Inhaltskennung, damit der Browser nach einer Veröffentlichung die zusammengehörenden Dateien lädt. `dist/` wird nicht eingecheckt. GitHub Actions lädt genau dieses Verzeichnis als Pages-Artefakt hoch. Die ursprüngliche Python-Fassung bleibt im Repository erhalten und gehört nicht zum Website-Paket.
 
 ## Spielstand sichern und auf die Website mitnehmen
 
@@ -49,7 +49,7 @@ Das [Feldhandbuch](guide.html) erklärt den Einstieg, Tasten, Werkstatt, Nachtwa
 
 ## Eigene Arenen bauen und teilen
 
-Im Startmenü **Stellungsbau · Arena erstellen** wählen oder http://localhost:8871/browser/editor.html öffnen. Der Editor steht auch vor dem Kampagnenfinale zur Verfügung. Die Bereichslinks führen direkt zum Bauplan, Einsatzplan und zur Sammlung.
+Im Startmenü **Editor öffnen** wählen oder http://localhost:8871/browser/editor.html öffnen. Der Editor steht auch vor dem Kampagnenfinale zur Verfügung. Die Ansichten **Bauen / Wellen / Geschichte / Teilen** führen zu Bauplan, Einsatzplan, Erzählung und Sammlung.
 
 - Bis zu 32 Stege und Deckungen setzen, ziehen, in der Breite ändern oder löschen. Die Vorschau zeigt zulässige Positionen grün, gesperrte rot. Stege lassen Sprünge von unten zu; feste Deckungen blockieren auch Geschosse.
 - Zwei Barrikaden- und zwei Geschützplätze auf andere freie Standflächen versetzen. Geschützplätze auf eigenen Plattformen reisen beim Verschieben mit. Boden, Startpunkt, gegnerische Zugänge und drei Funkplattformen bleiben fest.
@@ -99,7 +99,7 @@ Seit einem Beben zerfällt Reaktorblock 7. Noa folgt der Stimme ihrer verschwund
 | 07 · Gegen die Flut | Flutwarnung aktivieren, Sperrwerk versorgen und das Entlastungsventil öffnen. Der Seenotkanal bringt erstmals eine echte Antwort: Mira ist an Bord der Nordstern. | Belagerungsgeschütze markieren ihre Einschläge; Granaten explodieren auch an Gelände |
 | 08 · Morgenrot | Hafenbrücke mit der Winde absenken, Notstrom versorgen und zum Leuchtfeuer steigen. Suchstrahl einschalten und mit E im grünen Nordstern-Sektor 2,5 Sekunden halten. | Das Rettungsboot finden; der Schluss berücksichtigt Schutzraum und Schichtprotokoll |
 
-Alle Kapitel sind direkt anwählbar und gehen über den Abschlussknopf ineinander über. Ein Randpfeil und das HUD führen zum nächsten Ziel, einschließlich fehlender Energiezellen. Die letzten fünf empfangenen Funksprüche und Fundstückreaktionen stehen im Pausenjournal.
+Alle Kapitel sind direkt anwählbar und gehen über den Abschlussknopf ineinander über. Ein Randpfeil und das HUD führen zum nächsten Ziel, einschließlich fehlender Energiezellen. Bis zu 40 empfangene Funksprüche und Fundstückreaktionen stehen im Pausenjournal, die neuesten zuerst.
 
 Stationen heilen beim ersten Verbinden, füllen Magazin und Schutzplatten, reinigen den Anzug und setzen einen Kontrollpunkt. E an einer bereits verbundenen Station dekontaminiert erneut, ohne Gesundheit oder Munition nachzufüllen. Bei Tod bleiben Missionsfortschritt, besiegte Gegner, Münzen und Ausrüstung dieses Kampagnenlaufs erhalten.
 
@@ -129,7 +129,7 @@ Jeder vorhandene Stapel verteuert den nächsten um 2 Münzen. Wirkungen addieren
 
 ## Nachtwache und Bauen
 
-Nach Kapitel 8 wird die **Nachtwache** freigeschaltet. Der Abschlussknopf übernimmt den Kampagnenvorrat; ein neuer Lauf aus dem Menü startet mit Revolver und 12 Münzen. Noa und Mira halten auf einer Inselstation den Sender für weitere Rettungsboote offen.
+Nach Kapitel 8 wird die **Nachtwache** freigeschaltet. Der Abschlussknopf übernimmt die Kampagnenausrüstung samt Münzen; ein neuer Lauf aus dem Menü startet mit Revolver und 12 Münzen. Noa und Mira halten auf einer Inselstation den Sender für weitere Rettungsboote offen. Miras Ankunftsdialog greift die Schutzraumrettung und das Schichtprotokoll auf. Ein frischer Menülauf übernimmt diese Erinnerungen aus dem gespeicherten Kampagnenfinale; ein unmittelbarer Neustart nach einer Niederlage behält sie ebenfalls. Nachtwache-Sicherungen bewahren beide Entscheidungen und das Funkjournal.
 
 Alle fünf Wellen verlegt die Nordstern die mobilen Bauten zur nächsten von drei handgebauten Stellungen. Die Werkstatt kündigt den Wechsel an; ihre Taktiktafel zeigt schon das nächste Gelände. Ausbau, Beschädigungen und Forschung bleiben erhalten. Die Relais und vier Bauplätze liegen in allen Stellungen an denselben Koordinaten.
 
@@ -143,7 +143,7 @@ Ab Welle 16 wiederholt sich diese Rotation. Feste Dächer blockieren auch eigene
 
 Jede Stellung besitzt eine eigene 40-sekündige Stereo-Musikschleife: ein ruhiger Puls am Nordkai, metallische Zwischenschläge im Trockendock und ein helleres Motiv am Wellenbrecher. Sie teilen Harmonie und Tempo. Innerhalb einer Stellung läuft die Musik weiter; beim Verlegen beginnt das neue Stück leise. Die bestehende Toneinstellung gilt auch dafür.
 
-Die Werkstatt zeigt die nächste Welle mit Gegnerzahl und einem Taktikhinweis. Die aufklappbare **Gegneraufklärung** nennt jeden ankommenden Typ mit seiner Anzahl und erklärt die Gegenmaßnahmen. Sie zählt auch Unterstützungseinheiten, Brecher und die abschließende Belagerungsmaschine. Fünf Angriffstypen wechseln sich ab:
+Die Werkstatt zeigt die nächste Welle mit Gegnerzahl und einem Taktikhinweis. Die aufklappbare **Gegneraufklärung** nennt jeden ankommenden Typ mit seiner Anzahl und erklärt die Gegenmaßnahmen. Sie zählt auch Unterstützungseinheiten, Brecher und die abschließende Belagerungsmaschine. Fünf Angriffstypen wechseln sich ab; später ergänzen Störkonvois den Ablauf:
 
 | Wellentyp | Herausforderung |
 | --- | --- |
@@ -152,6 +152,7 @@ Die Werkstatt zeigt die nächste Welle mit Gegnerzahl und einem Taktikhinweis. D
 | Panzerkolonne | Schildträger und Mörser; Railgeschütze durchschlagen frontale Schilde |
 | Ascheregen | Nach 8 Sekunden wird der Boden radioaktiv; die oberen Plattformen bleiben sauber |
 | Belagerung | Jede fünfte Welle endet mit einer gepanzerten Belagerungsmaschine und bringt einen Baukern |
+| Störkonvoi | In Welle 28, 38, 48 … ersetzt ein Verband aus Störern, Schweißern und Brechern die Panzerkolonne; der Bossrhythmus bleibt bestehen. |
 
 Gegnerzahl, Lebenspunkte und Angriffstempo steigen, während Spawnabstände sinken. Ab Welle 3 erscheinen markierte Eliteeinheiten mit mehr Leben und schnelleren Angriffen; sie hinterlassen zwei Münzen. Spawns werden 1,2 Sekunden vorher markiert. Es gibt höchstens **18 gleichzeitig lebende Gegner** und bis zu **66 Gegner pro Welle**. Die Lebenspunkte skalieren darüber hinaus weiter mit einem quadratischen Anteil, ab Welle 11 nochmals stärker. Ab Welle 16 richten gegnerische Angriffe doppelten Schaden an, ab Welle 31 dreifachen; alle weiteren 15 Wellen steigt diese Alarmstufe erneut. Strahlung bleibt davon unabhängig. Dauert eine Welle länger als **35 Sekunden**, verkürzt die Signalüberlastung die Angriffspausen der Gegner. Die Vorwarnung ihrer Schüsse bleibt erhalten.
 
@@ -199,7 +200,7 @@ Die Werkstatt zeigt Wellenzeit, den gesamten Münzertrag einschließlich Beute u
 
 Sind alle Gegner besiegt, werden übrige Münzen eingesammelt. Die Grundbelohnung beträgt 6 + 2 × Wellennummer Münzen. Dazu kommen 2 Lebenspunkte, aufgefüllte Schutzplatten und ein gereinigter Anzug. Forschung kann diese Versorgung verbessern. In der Kaufpause wartet die nächste Welle auf den Startknopf; Ausrüstung, Verteidigung und Forschung haben eigene Werkstattbereiche.
 
-Die **Taktiktafel** zeigt alle vier Bauplätze und die Reichweite des ausgewählten Geschützes. Beschädigte Barrikaden zeigen ihre verbleibende Haltbarkeit; durchbrochene Zugänge sind markiert. Ein Klick wählt die Ausbaukarte mit den Werten der nächsten Baustufe und der möglichen Spezialisierungen. Pro Turm lässt sich kostenlos die Zielpriorität auf nächstes Ziel, schwere Gegner oder Luftabwehr stellen. Vier Bauplätze lassen sich in diesen Pausen ausbauen:
+Die **Taktiktafel** zeigt alle vier Bauplätze und die Reichweite des ausgewählten Geschützes. Beschädigte Barrikaden zeigen ihre verbleibende Haltbarkeit; durchbrochene Zugänge sind markiert. Ein Klick wählt die Ausbaukarte mit den Werten der nächsten Baustufe und der möglichen Spezialisierungen. Pro Turm lässt sich kostenlos die Zielpriorität auf nächstes Ziel, schwere Gegner, Luftabwehr oder **Störer & Schweißer** stellen. Ohne passenden Gegner in Reichweite und Schusslinie gilt wieder die Entfernung. Eine manuelle V-Markierung hat Vorrang. Vier Bauplätze lassen sich in diesen Pausen ausbauen:
 
 - **West-/Ostzugang:** Barrikaden kosten 5 / 9 / 13 / 17 / 21 Münzen für die fünf Baustufen und halten 10 / 14 / 18 / 22 / 26 Schadenspunkte aus. Sie blocken gegnerische Schüsse und halten Läufer auf, bis diese sie durchbrechen. Noa kann darüber springen und durch die Schießscharten feuern. Eine vollständige Reparatur in der Werkstatt kostet 3 Münzen. Im Gefecht stellt **E halten** neben der beschädigten oder zerstörten Barrikade nach 1,2 Sekunden bis zu 6 Haltbarkeit für 3 Münzen wieder her. Vor einer weiteren Zahlung muss E losgelassen werden; Noa darf dabei nicht im Mauerkörper stehen.
 - **West-/Ostplattform:** Automatische Geschütze kosten 10 / 14 / 18 / 22 / 26 Münzen. Sie zielen auf sichtbare Gegner in Reichweite. Baustufen erhöhen Schaden und Feuerrate. Sie verwenden eigene Werte und profitieren von Geschützforschung, nicht von Noas Waffenmodulen.
@@ -253,7 +254,7 @@ Die Outfitauswahl unter dem Hauptmenü verändert Kleidung, Lauf-, Sprung- und D
 | Signalhüterin | Welle 15 der Nachtwache bestehen |
 | Sturmwache | Welle 25 der Nachtwache bestehen |
 
-Kapitelabschlüsse, Wellenrekord, Outfitauswahl und Toneinstellung werden lokal im Browser gespeichert. Abschlüsse früherer Vier-/Fünf-Kapitel-Versionen werden den entsprechenden Kapiteln der neuen Reihenfolge zugeordnet. In der Kampagne gelten Münzen, Build und Kontrollpunkt für den laufenden Durchgang; Neuladen oder direkte Kapitelwahl startet ihn neu.
+Kapitelabschlüsse, Wellenrekord, Outfitauswahl und Toneinstellung werden lokal im Browser gespeichert. Abschlüsse früherer Vier-/Fünf-Kapitel-Versionen werden den entsprechenden Kapiteln der neuen Reihenfolge zugeordnet. **Kampagne fortsetzen** lädt auch nach dem Neuladen Münzen, Build und Kontrollpunkt. Ein bestätigter Neustart über die Kapitelauswahl ersetzt diesen Durchgang.
 
 Die **Nachtwache speichert jede Werkstattpause automatisch**, einschließlich Käufen, Modulangebot, Forschung, Geschützen, Baukernen, Zielprioritäten und dem nächsten Risikoeinsatz. **Nachtwache fortsetzen** im Hauptmenü lädt diese Pause. Schließen oder Neuladen während einer Welle führt zur letzten gespeicherten Vorbereitung zurück. Nach Noas Tod wird dieser Lauf gelöscht; **Neue Nachtwache** ersetzt ihn ebenfalls. Der Rekord und freigeschaltete Outfits bleiben erhalten. Der Speicherstand liegt ausschließlich im lokalen Browser; ein anderer Browser hat ihn nicht.
 
@@ -274,12 +275,17 @@ Die **Nachtwache speichert jede Werkstattpause automatisch**, einschließlich K�
 | E halten | Handrad, Brücke, Schutzraum, Vorratskiste, Filter oder Suchstrahl bedienen; Funkauftrag oder Feldreparatur in der Nachtwache |
 | C / EMP-Knopf | Nachtwache: EMP auslösen |
 | V / Rechtsklick | Nachtwache: Geschützziel markieren oder Marke löschen |
+| M / Karte-Knopf | Kampagne: Karte und Auftrag öffnen / fortsetzen |
 | Esc | Pause / fortsetzen; Intro überspringen; Werkstatt verlassen bzw. nächste Welle starten |
 | Leertaste / Enter im Intro | Text sofort anzeigen / nächste Zeile |
 
 Schildträger blocken frontale Treffer, senken ihren Schild während der Schusswarnung und kurz nach ihrer Salve. Scouts kündigen Doppelsalven an. Wächter feuern bei halber Gesundheit breitere Salven. Kontamination steigt in markiertem Staub und durch Säuretreffer; bei 100 % kostet sie einen Lebenspunkt und fällt auf 65 %. Dampfventile warnen gelb vor dem Ausstoß.
 
 Im Pausen- und Niederlagenbildschirm erklärt das **Feldhandbuch** die Gegnertypen des aktuellen Abschnitts und ihre Gegenmaßnahmen.
+
+**Noas Empfänger** zeigt in der Kampagnenpause einen Lageplan mit aktuellem Standort, Stationen, Toren, Werkstätten, Energiezellen und Ausgang. Der Archivwagen und geöffnete Wege entsprechen dem laufenden Spiel. Die Aufgabenliste berücksichtigt Pflichtgeräte und Wächter. Optionale Rettungen, Fundstücke und die nächste Werkstatt lassen sich markieren; der HUD-Pfeil folgt dann diesem Umweg. Nach dem Bergen oder beim Betreten der markierten Werkstatt gilt wieder der Hauptauftrag. Markierungen gelten bis zum Neuladen; Missionsfortschritt bleibt gespeichert. Das Funkprotokoll enthält die bis zu 40 gespeicherten Meldungen, neueste zuerst.
+
+In der Nachtwache stehen die Werkstattbereiche direkt am Anfang. Das einklappbare **Einsatzbriefing** zeigt auch geschlossen Welle, Formation, Stellung, Wetter, Vertrag und EMP-Vorrat; erhöhter Gegnerschaden und Vertragsrisiken bleiben sichtbar. Neue Funkmeldungen, Rettungsantworten, Outfits und Baupläne werden ebenfalls in der Zusammenfassung angekündigt. Die ausführliche Gegneraufklärung und Einsatzwahl liegen im geöffneten Briefing.
 
 Nach einem Treffer ist Noa **0,65 Sekunden** vor weiterem Schaden geschützt (zuvor 1,1 Sekunden). Die eigenen Schutzzeiten von Ausweichschritt und Neustart bleiben davon unabhängig.
 

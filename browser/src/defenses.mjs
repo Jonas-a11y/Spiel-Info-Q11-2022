@@ -1,5 +1,5 @@
 import { overdriveMultiplier, upgradeUnlocked } from './nightwatch-upgrades.mjs';
-import { flyingEnemy, jammerInRange } from './support-enemies.mjs';
+import { flyingEnemy, supportEnemy, jammerInRange } from './support-enemies.mjs';
 export const buildSites = [
   { id: 'west-wall', name: 'Westzugang', kind: 'wall', x: 370, floor: 580 },
   { id: 'east-wall', name: 'Ostzugang', kind: 'wall', x: 730, floor: 580 },
@@ -16,7 +16,8 @@ export const turretTypes = [
   { unlock: 5, id: 'interceptor', name: 'Abfangturm', color: '#b8dfc5', damage: 0, interval: 1.15, range: -130, description: 'Fängt sichtbare feindliche Geschosse ab, bevorzugt nahe Noa. Keine Gegnerangriffe; Bodenwellen bleiben gefährlich.' },
   { unlock: 10, id: 'induction', name: 'Induktionsturm', color: '#b7c4ed', damage: 1.1, interval: 1.25, range: -50, description: 'Entladungen springen auf ein weiteres Ziel über: 70 % Schaden, bis 170 Abstand. Deckung und frontale Schilde stoppen die Kette.' },
 ];
-export const targetModes = [{ id: 'near', name: 'Nächstes Ziel' }, { id: 'heavy', name: 'Schwere Gegner' }, { id: 'air', name: 'Luftabwehr' }];
+export const targetModes = [{ id: 'near', name: 'Nächstes Ziel' }, { id: 'heavy', name: 'Schwere Gegner' },
+  { id: 'air', name: 'Luftabwehr' }, { id: 'support', name: 'Störer & Schweißer' }];
 export function setTargetMode(game, id, mode) {
   if (!game.endless || game.phase !== 'workshop' || !targetModes.some(item => item.id === mode)) return false;
   const site = game.defenses.find(site => site.id === id && site.kind === 'tower' && site.tier && site.specialization !== 'interceptor');
@@ -151,7 +152,8 @@ export function updateDefenses(game, dt, segmentRect) {
         && !game.terrain.some(rect => segmentRect(origin, target, rect) !== null))
       .sort((a, b) => Number(b.enemy === game.endless.focus?.target) - Number(a.enemy === game.endless.focus?.target)
         || (site.targetMode === 'heavy' ? b.enemy.maxHp - a.enemy.maxHp
-        : site.targetMode === 'air' ? Number(flyingEnemy(b.enemy)) - Number(flyingEnemy(a.enemy)) : 0)
+        : site.targetMode === 'air' ? Number(flyingEnemy(b.enemy)) - Number(flyingEnemy(a.enemy))
+        : site.targetMode === 'support' ? Number(supportEnemy(b.enemy)) - Number(supportEnemy(a.enemy)) : 0)
         || Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
     if (!targets.length) continue;
     site.angle = Math.atan2(targets[0].y - origin.y, targets[0].x - origin.x);

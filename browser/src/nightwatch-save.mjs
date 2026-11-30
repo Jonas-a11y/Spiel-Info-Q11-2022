@@ -29,6 +29,7 @@ export function decodeNightwatch(text) {
       || !modules.every(item => count(inv[item.id], item.max))
       || !weapons.every(item => count(inv.weapons[item.id], 3)) || inv.weapons.revolver < 1
       || !weapons.some(item => item.id === inv.weapon && inv.weapons[item.id] > 0)
+      || typeof inv.rescued !== 'boolean' || typeof inv.truth !== 'boolean'
       || !count(saved.health, maxHealth(inv)) || saved.health === 0 || !count(saved.shield, inv.armor)
       || !research.every(item => count(saved.research[item.id], item.max))
       || !contracts.some(item => item.id === saved.nextContract && (saved.wave >= 3 || item.id === 'steady'))
@@ -47,7 +48,7 @@ export function decodeNightwatch(text) {
     const report = saved.report;
     if (saved.wave && (!report || !positiveTime(report.time) || !count(report.reward) || !count(report.coreReward, 1)
       || !count(report.contractReward) || typeof report.operation !== 'boolean')) return null;
-    const inventory = { coins: inv.coins, weapon: inv.weapon,
+    const inventory = { coins: inv.coins, weapon: inv.weapon, rescued: inv.rescued, truth: inv.truth,
       weapons: Object.fromEntries(weapons.map(item => [item.id, inv.weapons[item.id]])),
       ...Object.fromEntries(modules.map(item => [item.id, inv[item.id]])) };
     const game = createGame(nightwatch, inventory), state = game.endless;

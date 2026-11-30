@@ -9,12 +9,12 @@ import { buyResearch } from '../src/nightwatch-upgrades.mjs';
 import { encodeNightwatch, decodeNightwatch } from '../src/nightwatch-save.mjs';
 
 function checkpoint() {
-  const game = createGame(nightwatch, { coins: 300 }); prepareShop(game, { x: 0 });
+  const game = createGame(nightwatch, { coins: 300, rescued: true, truth: true }); prepareShop(game, { x: 0 });
   Object.assign(game.endless, { wave: 5, cleared: 5, cores: 1, rescued: 4,
     report: { time: 48, reward: 60, coreReward: 1, operation: true, contractReward: 0 } });
   buyItem(game, 'arc'); buyItem(game, 'magnet');
   for (let i = 0; i < 3; i++) buildDefense(game, 'west-tower');
-  specializeTower(game, 'west-tower', 'rail'); upgradeCore(game, 'west-tower'); setTargetMode(game, 'west-tower', 'air');
+  specializeTower(game, 'west-tower', 'rail'); upgradeCore(game, 'west-tower'); setTargetMode(game, 'west-tower', 'support');
   buyResearch(game, 'pulse'); buyResearch(game, 'pulse');
   game.player.health = 4;
   selectContract(game, 'silent');
@@ -26,7 +26,8 @@ test('a checkpoint restores the purchased build, spent stock and next contract w
   assert.ok(game); assert.equal(game.phase, 'workshop'); assert.equal(game.player.health, 4);
   const balance = original.inventory.coins;
   assert.equal(game.inventory.coins, balance); assert.equal(game.endless.cores, 0);
-  assert.equal(game.defenses[2].core, 1); assert.equal(game.defenses[2].targetMode, 'air');
+  assert.equal(game.inventory.rescued, true); assert.equal(game.inventory.truth, true);
+  assert.equal(game.defenses[2].core, 1); assert.equal(game.defenses[2].targetMode, 'support');
   assert.equal(buyItem(game, 'magnet'), false, 'the sold module does not restock after loading');
   assert.ok(rerollShop(game)); assert.equal(game.inventory.coins, balance - 2);
   startWave(game);

@@ -4,7 +4,8 @@ import { loadAudio } from './audio.mjs';
 import { createGame, step, respawn, nearbyStation, exitReady } from './world.mjs';
 import { render, followCamera, pointerToWorld, drawMagazine, VIEW_WIDTH, VIEW_HEIGHT } from './render.mjs';
 import { renderScene } from './scenes.mjs';
-import { currentObjective, fieldHint } from './guidance.mjs';
+import { navigationObjective, fieldHint } from './guidance.mjs';
+import { renderMission } from './mission-ui.mjs';
 import { nearbyDevice, deviceHint } from './interactions.mjs';
 import { weapons, maxHealth, weaponStats, equipWeapon, prepareShop } from './arsenal.mjs';
 import { renderWorkshop } from './workshop-ui.mjs';
@@ -15,7 +16,7 @@ import { campaignSaveKey, decodeCampaign, encodeCampaign, checkpointName } from 
 import { saveRevisionKey } from './save-file.mjs';
 import { nightwatch, startWave } from './endless.mjs';
 import { skins, skinUnlocked } from './cosmetics.mjs';
-import { chapterEnding } from './story.mjs';
+import { chapterEnding, nightwatchArrival } from './story.mjs';
 import { updateNightwatchHud } from './nightwatch-ui.mjs';
 import { operationInRange, operationInstruction } from './nightwatch-ops.mjs';
 import { nearbyDamagedWall } from './defenses.mjs';
@@ -201,6 +202,11 @@ function startCampaign(index = chapterIndex, inventory) {
 
 function startGame(level, inventory, checkpoint = null) {
   game = checkpoint || createGame(level, level.customArena ? { coins: level.customArena.mission.startCoins } : inventory);
+  if (game.endless && !level.customArena && !checkpoint) {
+    const memory = ['MIRA', nightwatchArrival(game.inventory)];
+    game.level = { ...level, story: { ...nightwatch.story, intro: [nightwatch.story.intro[0], memory, ...nightwatch.story.intro.slice(1)] } };
+    game.journal.push({ speaker: memory[0], text: memory[1] });
+  }
   if (level.mode === 'endless' && !level.customArena && !checkpoint) { try { localStorage.removeItem(nightwatchSaveKey); } catch {} }
   game.skin = selectedSkin;
   if (!checkpoint) game.phase = 'story';
@@ -219,6 +225,17 @@ function startGame(level, inventory, checkpoint = null) {
     updateStoryLine();
     $('story-next').focus({ preventScroll: true });
   }
+}
+
+function startNightwatch() {
+  let memory = game.endless ? game.inventory : null;
+  if (!memory) {
+    try {
+      const campaign = decodeCampaign(localStorage.getItem(campaignSaveKey));
+      if (campaign?.level.finale && campaign.phase === 'complete') memory = campaign.inventory;
+    } catch { /* A fresh Nightwatch remains available without browser storage. */ }
+  }
+  startGame(nightwatch, { coins: 12, rescued: memory?.rescued || false, truth: memory?.truth || false });
 }
 
 function speakerPortrait(speaker) {
@@ -260,6 +277,7 @@ function updatePhase() {
   lastPhase = game.phase;
   $('overlay').scrollTop = 0;
   $('workshop').scrollTop = 0;
+  $('pause-content').scrollTop = 0;
   stage.dataset.phase = game.phase;
   stage.dataset.mode = game.endless ? 'endless' : 'campaign';
   $('mission-context').hidden = !game.endless;
@@ -269,10 +287,15 @@ function updatePhase() {
   $('story-panel').hidden = game.phase !== 'story';
   $('menu-content').hidden = game.phase !== 'menu';
   $('state-content').hidden = game.phase === 'menu';
-  $('hud').hidden = ['menu', 'complete', 'story', 'workshop'].includes(game.phase);
+  $('hud').hidden = ['menu', 'complete', 'story', 'workshop', 'paused'].includes(game.phase);
   audio?.setPhase(game.phase);
   $('pause-button').disabled = game.phase !== 'playing' && game.phase !== 'paused';
   $('pause-button').setAttribute('aria-label', game.phase === 'paused' ? 'Spiel fortsetzen' : 'Spiel pausieren');
+  $('map-button').hidden = !!game.endless || !['playing', 'paused'].includes(game.phase);
+  $('map-button').setAttribute('aria-pressed', String(game.phase === 'paused'));
+  $('map-button').setAttribute('aria-label', game.phase === 'paused' ? 'Karte schließen und weiterspielen' : 'Karte und Auftrag öffnen');
+  $('pause-content').hidden = !['paused', 'dead'].includes(game.phase);
+  renderMission(game);
   $('results').hidden = game.phase !== 'complete';
   $('appearance').hidden = game.phase !== 'menu';
   $('editor-return').hidden = !game.level.customArena;
@@ -288,7 +311,10 @@ function updatePhase() {
   $('signals').replaceChildren(...game.stations.map((station, index) => {
     const span = document.createElement('span'); span.textContent = '0' + (index + 1); return span;
   }));
-  if (game.phase === 'workshop') renderWorkshop(game, saveGame);
+  if (game.phase === 'workshop') {
+    if (game.waypoint === 'device-' + game.devices.indexOf(game.shop)) game.waypoint = null;
+    renderWorkshop(game, saveGame);
+  }
   const guide = ['paused', 'dead'].includes(game.phase) ? encounterNotes(game) : [];
   $('field-guide').hidden = guide.length === 0;
   if (guide.length) $('field-guide-entries').replaceChildren(...guide.map(({ name, advice }) => {
@@ -297,7 +323,7 @@ function updatePhase() {
   }));
   $('journal').hidden = game.phase !== 'paused' || game.journal.length === 0;
   if (game.phase === 'paused') {
-    $('journal-entries').replaceChildren(...game.journal.slice(-5).map(entry => {
+    $('journal-entries').replaceChildren(...game.journal.slice().reverse().map(entry => {
       const p = document.createElement('p');
       const speaker = document.createElement('b'); speaker.textContent = entry.speaker + ' · ';
       p.append(speaker, document.createTextNode(entry.text)); return p;
@@ -317,7 +343,7 @@ function updatePhase() {
     dead: game.endless ? ['NACHTWACHE BEENDET', 'Das Signal bleibt.', game.endless.cleared + ' Wellen überstanden · ' + game.endless.rescued + (game.endless.rescued === 1 ? ' Boot' : ' Boote') + ' zur Insel geleitet. Dein Rekord: ' + waveRecord + '. Letzter Treffer: ' + game.endless.deathCause + '. Ein neuer Lauf beginnt mit 12 Münzen und dem Revolver.', 'NEUE NACHTWACHE ↗'] : ['VERBINDUNG UNTERBROCHEN', 'Noch nicht vorbei.', 'Echo hat deinen letzten Kontrollpunkt gespeichert. Ausrüstung und Missionsfortschritt bleiben erhalten.', 'AM KONTROLLPUNKT STARTEN ↗'],
     complete: [game.level.chapter === chapters.length ? 'DIE LETZTE NACHT / ENDE' : 'KAPITEL 0' + game.level.chapter + ' ABGESCHLOSSEN',
       game.level.story.endTitle, chapterEnding(game),
-      chapterIndex < chapters.length - 1 ? 'WEITER ZU KAPITEL 0' + (chapterIndex + 2) + ' ↗' : 'WEITER ZUR NACHTWACHE ↗'],
+      chapterIndex < chapters.length - 1 ? 'WEITER ZU KAPITEL 0' + (chapterIndex + 2) + ' ↗' : 'MIT AUSRÜSTUNG ZUR NACHTWACHE ↗'],
   };
   if (panels[game.phase]) {
     if (game.level.customArena && game.phase === 'complete') panels.complete = ['EIGENER EINSATZ ABGESCHLOSSEN', game.level.story.endTitle, game.level.story.endText, 'EINSATZ ERNEUT SPIELEN ↗'];
@@ -366,7 +392,8 @@ function pressKey(code, repeat = false) {
     return;
   }
   if (code === 'Escape' && !repeat) { pause(); return; }
-  if (['paused', 'dead', 'complete', 'workshop'].includes(game.phase) && code === 'Enter' && !repeat) {
+  if (code === 'KeyM' && !repeat && !game.endless && ['playing', 'paused'].includes(game.phase)) { pause(); return; }
+  if (['paused', 'dead', 'complete'].includes(game.phase) && code === 'Enter' && !repeat) {
     $('primary-button').click(); return;
   }
   if (game.phase !== 'playing') return;
@@ -444,13 +471,14 @@ for (const button of $('touch-controls').children) {
   button.addEventListener('lostpointercapture', release);
 }
 
+$('map-button').addEventListener('click', pause);
 $('resume-nightwatch').addEventListener('click', () => {
   let checkpoint = null;
   try { checkpoint = decodeNightwatch(localStorage.getItem(nightwatchSaveKey)); } catch {}
   if (checkpoint) startGame(nightwatch, undefined, checkpoint);
   else updateChapterMenu();
 });
-$('endless-button').addEventListener('click', () => requestNewRun('nightwatch', () => startGame(nightwatch, { coins: 12 })));
+$('endless-button').addEventListener('click', () => requestNewRun('nightwatch', startNightwatch));
 $('play-button').addEventListener('click', () => {
   let checkpoint = null;
   try { checkpoint = decodeCampaign(localStorage.getItem(campaignSaveKey)); } catch {}
@@ -466,7 +494,7 @@ $('pulse-button').addEventListener('click', () => { pending.pulsePressed = true;
 $('primary-button').addEventListener('click', () => {
   if (game.phase === 'paused' || game.phase === 'workshop') pause();
   else if (game.phase === 'dead') {
-    if (game.endless) { startGame(game.level, { coins: 12 }); return; }
+    if (game.endless) { if (game.level.customArena) startGame(game.level); else startNightwatch(); return; }
     respawn(game);
     camera.x = Math.max(0, Math.min(game.level.width - VIEW_WIDTH, game.player.x - VIEW_WIDTH * 0.38));
     camera.y = Math.max(0, Math.min(game.level.height - VIEW_HEIGHT, game.player.y - 150));
@@ -543,10 +571,10 @@ function updateHud() {
   $('radiation-progress').style.transform = 'scaleX(' + p.contamination / 100 + ')';
   $('radiation-status').classList.toggle('danger', p.contamination >= 70);
   [...$('signals').children].forEach((segment, index) => segment.classList.toggle('active', game.stations[index].active));
-  const objective = currentObjective(game);
+  const objective = navigationObjective(game);
   const missionWaves = game.level.customArena?.mission.waves.length;
   const waveLabel = game.endless ? 'WELLE ' + game.endless.wave + (missionWaves ? ' / ' + missionWaves : '') : '';
-  $('mission-label').textContent = game.endless ? (missionWaves ? 'EINSATZ · ' : 'NACHTWACHE · ') + waveLabel : 'VERBINDUNG HERSTELLEN';
+  $('mission-label').textContent = game.endless ? (missionWaves ? 'EINSATZ · ' : 'NACHTWACHE · ') + waveLabel : objective.optional ? 'MARKIERTER UMWEG · M KARTE' : 'HAUPTAUFTRAG · M KARTE';
   $('objective').textContent = objective.text;
   const dx = objective.x - p.x - p.w / 2, dy = objective.y - p.y - p.h / 2;
   const bearing = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
