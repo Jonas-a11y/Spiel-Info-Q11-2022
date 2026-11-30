@@ -391,7 +391,10 @@ function pressKey(code, repeat = false) {
     if (!repeat && code === 'Escape') finishStory();
     return;
   }
-  if (code === 'Escape' && !repeat) { pause(); return; }
+  if (code === 'Escape' && !repeat) {
+    if (game.phase !== 'workshop' || !game.endless) pause();
+    return;
+  }
   if (code === 'KeyM' && !repeat && !game.endless && ['playing', 'paused'].includes(game.phase)) { pause(); return; }
   if (['paused', 'dead', 'complete'].includes(game.phase) && code === 'Enter' && !repeat) {
     $('primary-button').click(); return;

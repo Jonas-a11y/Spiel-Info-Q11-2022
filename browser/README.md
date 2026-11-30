@@ -276,7 +276,7 @@ Die **Nachtwache speichert jede Werkstattpause automatisch**, einschließlich K�
 | C / EMP-Knopf | Nachtwache: EMP auslösen |
 | V / Rechtsklick | Nachtwache: Geschützziel markieren oder Marke löschen |
 | M / Karte-Knopf | Kampagne: Karte und Auftrag öffnen / fortsetzen |
-| Esc | Pause / fortsetzen; Intro überspringen; Werkstatt verlassen bzw. nächste Welle starten |
+| Esc | Pause / fortsetzen; Intro überspringen; Kampagnenwerkstatt verlassen. Eine Nachtwache-Welle startet über ihren Startknopf. |
 | Leertaste / Enter im Intro | Text sofort anzeigen / nächste Zeile |
 
 Schildträger blocken frontale Treffer, senken ihren Schild während der Schusswarnung und kurz nach ihrer Salve. Scouts kündigen Doppelsalven an. Wächter feuern bei halber Gesundheit breitere Salven. Kontamination steigt in markiertem Staub und durch Säuretreffer; bei 100 % kostet sie einen Lebenspunkt und fällt auf 65 %. Dampfventile warnen gelb vor dem Ausstoß.
