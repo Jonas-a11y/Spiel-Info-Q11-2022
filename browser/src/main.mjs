@@ -419,7 +419,7 @@ function pressKey(code, repeat = false) {
 }
 
 window.addEventListener('keydown', event => {
-  if ($('replace-run').open) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || $('replace-run').open) return;
   if (event.target instanceof HTMLSelectElement) return;
   if (event.target instanceof HTMLElement && event.target.closest('button, summary, a') && ['Space', 'Enter'].includes(event.code)) return;
   if (event.code === 'Escape'
