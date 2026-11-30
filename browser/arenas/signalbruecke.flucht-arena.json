@@ -1,0 +1,21 @@
+{
+  "format": "flucht-arena",
+  "version": 1,
+  "name": "Die Signalbrücke",
+  "author": "Inselstation Nord",
+  "theme": "breakwater",
+  "platforms": [
+    { "kind": "deck", "x": 420, "y": 480, "w": 100 },
+    { "kind": "deck", "x": 600, "y": 480, "w": 100 },
+    { "kind": "deck", "x": 100, "y": 400, "w": 100 },
+    { "kind": "deck", "x": 920, "y": 400, "w": 100 },
+    { "kind": "deck", "x": 390, "y": 300, "w": 70 },
+    { "kind": "deck", "x": 660, "y": 300, "w": 70 }
+  ],
+  "sites": [
+    { "id": "west-wall", "x": 350, "floor": 580 },
+    { "id": "east-wall", "x": 750, "floor": 580 },
+    { "id": "west-tower", "x": 410, "floor": 300 },
+    { "id": "east-tower", "x": 680, "floor": 300 }
+  ]
+}

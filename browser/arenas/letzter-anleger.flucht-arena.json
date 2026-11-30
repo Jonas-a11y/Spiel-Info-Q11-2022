@@ -1,0 +1,128 @@
+{
+  "format": "flucht-arena",
+  "version": 2,
+  "name": "Der letzte Anleger",
+  "author": "Inselstation Nord",
+  "theme": "dock",
+  "platforms": [
+    {
+      "kind": "roof",
+      "x": 420,
+      "y": 480,
+      "w": 100
+    },
+    {
+      "kind": "roof",
+      "x": 600,
+      "y": 480,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 100,
+      "y": 400,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 920,
+      "y": 400,
+      "w": 100
+    }
+  ],
+  "sites": [
+    {
+      "id": "west-wall",
+      "x": 370,
+      "floor": 580
+    },
+    {
+      "id": "east-wall",
+      "x": 730,
+      "floor": 580
+    },
+    {
+      "id": "west-tower",
+      "x": 450,
+      "floor": 480
+    },
+    {
+      "id": "east-tower",
+      "x": 640,
+      "floor": 480
+    }
+  ],
+  "props": [
+    {
+      "kind": "lamp",
+      "x": 160,
+      "y": 580
+    },
+    {
+      "kind": "lamp",
+      "x": 960,
+      "y": 580
+    },
+    {
+      "kind": "crates",
+      "x": 660,
+      "y": 480
+    },
+    {
+      "kind": "antenna",
+      "x": 440,
+      "y": 480
+    },
+    {
+      "kind": "warning",
+      "x": 180,
+      "y": 580
+    },
+    {
+      "kind": "buoy",
+      "x": 80,
+      "y": 580
+    },
+    {
+      "kind": "buoy",
+      "x": 1040,
+      "y": 580
+    },
+    {
+      "kind": "garden",
+      "x": 810,
+      "y": 480
+    }
+  ],
+  "mission": {
+    "briefing": "Das Notkühlteam ist zurück. Aber die letzte Fähre liegt noch hinter dem Wellenbrecher. Ihre Passagiere haben keine Filter mehr. Halte drei Anflüge lang den Anleger frei, bis Mira die Gangway ausklappt.",
+    "ending": "Die letzte Familie geht an Land. Mira zieht die Gangway ein und schaltet das Suchlicht aus. Auf dem Kai steht nur noch eine Pflanzkiste. Jemand hat daneben geschrieben: Für morgen.",
+    "startCoins": 60,
+    "waves": [
+      {
+        "formation": "assault",
+        "count": 8,
+        "pressure": 1,
+        "weather": "clear",
+        "message": "Die erste Maschine folgt dem Fährsignal. Baue deine Verteidigung und halte die Funkplattform frei.",
+        "rescueRequired": false
+      },
+      {
+        "formation": "support",
+        "count": 9,
+        "pressure": 1,
+        "weather": "tide",
+        "message": "Schweißer und Störer im Konvoi. Die Flut steigt am Westzugang. Bleib oben und halte die Begleiter von deinen Geschützen fern.",
+        "rescueRequired": false
+      },
+      {
+        "formation": "bastion",
+        "count": 10,
+        "pressure": 2,
+        "weather": "storm",
+        "message": "Mira hat Sichtkontakt. Eine Bastion visiert unsere Bauten. Unterbrich den offenen Kern; dann gehört der Anleger wieder den Menschen.",
+        "rescueRequired": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+.document-shell { width: min(1200px, calc(100% - 56px)); margin: auto; }
+.document-page a { color: var(--amber); text-underline-offset: 4px; }
+.document-page .return-link { margin-left: auto; font-size: 11px; text-decoration: none; }
+.document-heading { padding: 52px 0 38px; border-bottom: 1px solid #70877560; }
+.document-heading .eyebrow { margin-bottom: 18px; }
+.document-heading h1 { font-size: clamp(48px, 6.8vw, 90px); max-width: 960px; line-height: 1; }
+.document-heading h1 span { color: var(--amber); }
+.document-heading > p:last-child { color: #b4c2af; font-size: 13px; line-height: 1.8; margin: 24px 0 0; }
+.document-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-top: 36px; }
+.document-aside { color: #aabda9; line-height: 1.9; font-size: 12px; }
+.document-aside img { width: 56px; image-rendering: pixelated; }
+.document-aside blockquote { color: #d5c5a0; margin: 20px 0; font-size: 12px; }
+.document-aside a { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+.document-content { min-width: 0; }
+.document-panel { border-top: 2px solid #8c997055; padding: 24px 0; }
+.document-panel:first-child { border-top-color: var(--amber); }
+.document-panel .eyebrow { margin-bottom: 12px; }
+.document-panel h2 { font: 34px/1.15 Impact, Haettenschweiler, sans-serif; margin: 0 0 22px; font-weight: normal; }
+.document-panel h3 { color: #e0c99b; font-size: 13px; margin: 26px 0 10px; }
+.document-panel p, .document-panel li { font-size: 12px; line-height: 1.9; color: #bac7b5; }
+.document-panel li + li { margin-top: 9px; }
+.document-panel :is(p, li, dd) { overflow-wrap: anywhere; }
+.document-panel .document-note, .document-note { color: #9caf9e; font-size: 11px; line-height: 1.9; }
+.document-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 24px 0; }
+.document-actions .primary { min-width: 0; justify-content: center; }
+.document-page .secondary { border: 1px solid #74877080; background: #172a2d; padding: 15px 16px; color: #d3d8bd; font: 11px 'Courier New', monospace; min-height: 44px; }
+.document-page button:disabled { cursor: default; }
+.save-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 1px; background: #4b6257; border: 1px solid #4b6257; }
+.save-summary > div { background: #12272d; padding: 18px; }
+.save-summary dt { color: #a7bcaa; font-size: 9px; letter-spacing: .08em; }
+.save-summary dd { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #edce96; }
+.import-preview { background: #b59a5210; padding: 24px; border: 1px solid #a28e59; }
+.document-status { padding: 14px 16px; border-left: 2px solid #a9cda2; background: #abc99f0b; color: #c1d3b2; line-height: 1.8; }
+.document-status[data-error='true'] { border-color: #ef9981; color: #ffc8b1; }
+.document-steps { padding-left: 20px; }
+.document-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding: 28px 0; margin-top: 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.document-panel table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.8; }
+.document-panel :is(td, th) { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.document-panel th { color: #e2c698; font-size: 10px; }
+.document-page noscript { display: block; max-width: 900px; margin: 24px auto; padding: 20px; color: #f2c098; }
+@media (max-width: 760px) {
+  .document-shell { width: calc(100% - 28px); }
+  .document-page .edition { display: none; }
+  .document-heading { padding-top: 22px; }
+  .document-layout { grid-template-columns: 1fr; gap: 24px; }
+  .document-aside { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+  .document-aside img, .document-aside blockquote { display: none; }
+  .document-aside a { display: inline-block; margin-right: 18px; }
+  .save-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .save-summary > div { padding: 14px; }
+  .save-summary dd { font-size: 12px; }
+  .document-actions > * { width: 100%; }
+  .import-preview { padding: 18px; }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101b19">
+  <title>Archiv — Flucht</title><meta name="description" content="Sichere deinen Fortschritt, deine Nachtwache und deine selbst gebauten Arenen als Datei.">
+  <link rel="icon" href="./assets/player-portrait.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./document.css">
+</head>
+<body class="document-page">
+  <main class="document-shell">
+    <header class="brandbar"><a class="wordmark" href="./index.html">F<span>L</span>UCHT<span class="brand-dot">■</span></a><span class="edition">INSELSTATION / ARCHIV</span><a class="return-link" href="./index.html">↖ ZUM SPIEL</a></header>
+    <section class="document-heading"><p class="eyebrow">DAS SIGNAL REIST MIT.</p><h1>Deine nächste<span> Ankunft.</span></h1><p>Ein anderer Browser. Ein neuer Rechner. Derselbe Weg.</p></section>
+    <div class="document-layout">
+      <aside class="document-aside"><img src="./assets/echo-portrait.png" alt="Echos Funkempfänger"><blockquote>„Ich habe es aufgezeichnet.<br>Du musst nicht von vorne anfangen.“</blockquote><p>Dein Fortschritt liegt in diesem Browser. Eine Sicherungsdatei nimmt ihn mit – auch von der lokalen Fassung zur gehosteten Seite.</p><a href="./guide.html#speichern">WAS WIRD GESICHERT? ↗</a><a href="./editor.html">ZUM STELLUNGSBAU ↗</a></aside>
+      <div class="document-content">
+        <section class="document-panel" aria-labelledby="current-heading"><p class="eyebrow">01 / AUF DIESEM GERÄT</p><h2 id="current-heading">Dein aktueller Stand</h2><dl id="current-summary" class="save-summary"></dl>
+          <div class="document-actions"><button id="save-export" class="primary" type="button">↓ SICHERUNG HERUNTERLADEN</button><button id="save-open" class="secondary" type="button">↑ SICHERUNG ÖFFNEN</button></div><input id="save-file" type="file" accept=".json,application/json" hidden>
+          <p class="document-note">Die Datei enthält Kapitelabschlüsse, Wellenrekord, Outfit, die letzte gespeicherte Nachtwache-Pause, deine Arenensammlung und den aktuellen Bauplan. Laufende Kampagnenkämpfe werden nicht gespeichert. Ton bleibt eine Einstellung dieses Browsers.</p>
+        </section>
+        <section id="save-preview" class="document-panel import-preview" aria-labelledby="import-heading" hidden><p class="eyebrow">02 / DATEI GEPRÜFT</p><h2 id="import-heading">Diesen Stand übernehmen?</h2><p id="save-filename" class="document-note"></p><dl id="import-summary" class="save-summary"></dl>
+          <p>Die Sicherung ersetzt den Spielstand und die Arenen auf dieser Adresse. Lade deinen bisherigen Stand vorher herunter, wenn du beide behalten möchtest.</p><div class="document-actions"><button id="save-apply" class="primary" type="button">SICHERUNG ÜBERNEHMEN ↗</button><button id="save-cancel" class="secondary" type="button">ABBRECHEN</button></div>
+        </section>
+        <p id="save-status" class="document-status" role="status">Alles bleibt bei dir. Es wird keine Sicherung hochgeladen.</p><button id="save-undo" class="secondary" type="button" hidden>LETZTEN IMPORT RÜCKGÄNGIG MACHEN</button><p id="undo-note" class="document-note" hidden>Rückgängig ist möglich, solange du diese Archivseite geöffnet lässt.</p>
+        <section class="document-panel"><p class="eyebrow">VON LOCALHOST ZUR INSEL</p><h2>In drei Schritten umziehen</h2><ol class="document-steps"><li>Öffne das Archiv in der bisherigen Fassung und lade die Sicherung herunter.</li><li>Öffne das Archiv auf der neuen Spieladresse und wähle dieselbe Datei.</li><li>Prüfe die Vorschau, übernimm die Sicherung und kehre zum Spiel zurück.</li></ol><p class="document-note">Eine einzelne Arena teilst du weiterhin im Stellungsbau als .flucht-arena.json. Die vollständige Sicherung ist für deinen eigenen Fortschritt gedacht.</p></section>
+      </div>
+    </div>
+    <footer class="document-footer"><span>BEWAHRE DAS SIGNAL.</span><a href="./guide.html">FELDHANDBUCH & MITWIRKENDE</a></footer>
+  </main>
+  <noscript><p>Zum Sichern und Öffnen von Spielständen bitte JavaScript aktivieren.</p></noscript>
+  <script type="module" src="./src/save-ui.mjs"></script>
+</body></html>

@@ -1,0 +1,143 @@
+{
+  "format": "flucht-arena",
+  "version": 2,
+  "name": "Funkschatten",
+  "author": "Inselstation Nord",
+  "theme": "breakwater",
+  "platforms": [
+    {
+      "kind": "deck",
+      "x": 420,
+      "y": 480,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 600,
+      "y": 480,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 100,
+      "y": 400,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 920,
+      "y": 400,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 390,
+      "y": 300,
+      "w": 70
+    },
+    {
+      "kind": "deck",
+      "x": 660,
+      "y": 300,
+      "w": 70
+    }
+  ],
+  "sites": [
+    {
+      "id": "west-wall",
+      "x": 350,
+      "floor": 580
+    },
+    {
+      "id": "east-wall",
+      "x": 750,
+      "floor": 580
+    },
+    {
+      "id": "west-tower",
+      "x": 410,
+      "floor": 300
+    },
+    {
+      "id": "east-tower",
+      "x": 680,
+      "floor": 300
+    }
+  ],
+  "props": [
+    {
+      "kind": "antenna",
+      "x": 430,
+      "y": 300
+    },
+    {
+      "kind": "antenna",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "kind": "lamp",
+      "x": 150,
+      "y": 400
+    },
+    {
+      "kind": "lamp",
+      "x": 970,
+      "y": 400
+    },
+    {
+      "kind": "crates",
+      "x": 150,
+      "y": 580
+    },
+    {
+      "kind": "warning",
+      "x": 960,
+      "y": 580
+    },
+    {
+      "kind": "garden",
+      "x": 650,
+      "y": 480
+    }
+  ],
+  "mission": {
+    "briefing": "Echo verliert die Südroute im Rauschen. Zwei neue Antennen müssen vier Angriffe lang auf Sendung bleiben. Hohe Geschützplätze helfen gegen Drohnen, doch unten treiben die Maschinen radioaktiven Staub über den Kai.",
+    "ending": "Die Südroute antwortet. Erst ein einzelner Ton, dann Stimmen. Echo markiert die Lücke auf seiner Karte als geschlossen. Die Menschen in der Bucht wussten nicht, dass jemand nach ihnen gesucht hat.",
+    "startCoins": 100,
+    "waves": [
+      {
+        "formation": "air",
+        "count": 8,
+        "pressure": 1,
+        "weather": "storm",
+        "message": "Drohnen im Gewitter. Richte deine Geschütze auf Luftabwehr aus. Unter Stegen findest du Blitzdeckung.",
+        "rescueRequired": false
+      },
+      {
+        "formation": "armored",
+        "count": 10,
+        "pressure": 2,
+        "weather": "clear",
+        "message": "Die Panzerkolonne folgt der ruhigen Front. Railgeschütze durchschlagen ihre Schilde; Kryo hält die Gruppe zusammen.",
+        "rescueRequired": false
+      },
+      {
+        "formation": "fallout",
+        "count": 12,
+        "pressure": 2,
+        "weather": "tide",
+        "message": "Radioaktiver Staub und Flut treffen zusammen. Verlasse den Boden rechtzeitig. Die Funkplattformen bleiben sauber.",
+        "rescueRequired": false
+      },
+      {
+        "formation": "bastion",
+        "count": 12,
+        "pressure": 3,
+        "weather": "clear",
+        "message": "Ein letzter Impuls erreicht die Südbucht. Die Bastion darf unsere Stellung nicht abschalten. Triff ihren Kern, solange sie zielt.",
+        "rescueRequired": false
+      }
+    ]
+  }
+}

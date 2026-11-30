@@ -1,0 +1,178 @@
+{
+  "format": "flucht-arena",
+  "version": 2,
+  "name": "Die Morgenlinie",
+  "author": "Inselstation Nord",
+  "theme": "quay",
+  "platforms": [
+    {
+      "kind": "roof",
+      "x": 410,
+      "y": 480,
+      "w": 110
+    },
+    {
+      "kind": "deck",
+      "x": 600,
+      "y": 480,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 100,
+      "y": 400,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 920,
+      "y": 400,
+      "w": 100
+    },
+    {
+      "kind": "deck",
+      "x": 660,
+      "y": 300,
+      "w": 80
+    }
+  ],
+  "sites": [
+    {
+      "id": "west-wall",
+      "x": 370,
+      "floor": 580
+    },
+    {
+      "id": "east-wall",
+      "x": 730,
+      "floor": 580
+    },
+    {
+      "id": "west-tower",
+      "x": 440,
+      "floor": 480
+    },
+    {
+      "id": "east-tower",
+      "x": 680,
+      "floor": 300
+    }
+  ],
+  "props": [
+    {
+      "kind": "lamp",
+      "x": 150,
+      "y": 400
+    },
+    {
+      "kind": "lamp",
+      "x": 970,
+      "y": 400
+    },
+    {
+      "kind": "lamp",
+      "x": 180,
+      "y": 580
+    },
+    {
+      "kind": "lamp",
+      "x": 940,
+      "y": 580
+    },
+    {
+      "kind": "antenna",
+      "x": 720,
+      "y": 300
+    },
+    {
+      "kind": "crates",
+      "x": 470,
+      "y": 480
+    },
+    {
+      "kind": "crates",
+      "x": 660,
+      "y": 480
+    },
+    {
+      "kind": "warning",
+      "x": 120,
+      "y": 580
+    },
+    {
+      "kind": "garden",
+      "x": 330,
+      "y": 480
+    },
+    {
+      "kind": "garden",
+      "x": 810,
+      "y": 480
+    },
+    {
+      "kind": "buoy",
+      "x": 60,
+      "y": 580
+    },
+    {
+      "kind": "buoy",
+      "x": 1060,
+      "y": 580
+    }
+  ],
+  "mission": {
+    "briefing": "Ila hat Laternen für die Morgenlinie aufgestellt: sechs Boote aus der Sperrzone, jedes mit einer anderen Frequenz. Der alte Reaktor verstummt, doch seine Wachmaschinen folgen noch immer den Signalen. Halte den Nordkai, bis der letzte Ruf beantwortet ist. Die geborgenen Baukerne müssen für den nächsten Anflug reichen.",
+    "ending": "Das sechste Boot legt an. Niemand zählt mehr die Maschinen im Wasser. Ila verteilt die Pflanzkisten aus dem ersten Konvoi. Mira fragt, wie die neue Straße heißen soll. Noa sieht die Laternen am Kai: Morgenlinie. Echo speichert zum ersten Mal keine Warnung, sondern eine Adresse.",
+    "startCoins": 48,
+    "waves": [
+      {
+        "formation": "assault",
+        "count": 10,
+        "pressure": 1,
+        "weather": "clear",
+        "message": "Ila: Das erste Boot trägt Trinkwasser. Stell die Türme so auf, dass sie unten und oben wirken. Das Westdach bietet Deckung.",
+        "rescueRequired": true
+      },
+      {
+        "formation": "siege",
+        "count": 10,
+        "pressure": 2,
+        "weather": "storm",
+        "message": "Echo: Leitwächter im Gewitter. Sein Kern wird nach dem Angriff verwundbar. Mit dem Baukern kannst du danach eine Geschützlinie entwickeln.",
+        "rescueRequired": true
+      },
+      {
+        "formation": "support",
+        "count": 12,
+        "pressure": 2,
+        "weather": "clear",
+        "message": "Mira: Die Funker kommen. Störer und Schweißer folgen ihrem Sender. Setze den Baukern ein und schalte zuerst die Begleiter aus.",
+        "rescueRequired": true
+      },
+      {
+        "formation": "siege",
+        "count": 14,
+        "pressure": 3,
+        "weather": "tide",
+        "message": "Ila: Auf dem vierten Boot sind Kinder. Die Flut steigt. Ein zweiter Leitwächter bringt einen weiteren Baukern – wenn wir ihn aufhalten.",
+        "rescueRequired": true
+      },
+      {
+        "formation": "fallout",
+        "count": 16,
+        "pressure": 3,
+        "weather": "storm",
+        "message": "Echo: Der Reaktor schweigt. Sein Staub bleibt. Nutze Plattformen gegen die Strahlung und Deckung gegen Blitze. Nur noch zwei Signale.",
+        "rescueRequired": true
+      },
+      {
+        "formation": "bastion",
+        "count": 18,
+        "pressure": 4,
+        "weather": "clear",
+        "message": "Mira: Das letzte Boot hat keinen Motor mehr. Wir ziehen es an Land. Halte die Bastion von den Türmen fern. Danach gehen die Laternen aus.",
+        "rescueRequired": true
+      }
+    ]
+  }
+}

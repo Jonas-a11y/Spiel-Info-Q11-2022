@@ -1,0 +1,19 @@
+{
+  "format": "flucht-arena",
+  "version": 1,
+  "name": "Kreuzfeuer am Dock",
+  "author": "Inselstation Nord",
+  "theme": "dock",
+  "platforms": [
+    { "kind": "roof", "x": 420, "y": 480, "w": 100 },
+    { "kind": "roof", "x": 600, "y": 480, "w": 100 },
+    { "kind": "deck", "x": 100, "y": 400, "w": 100 },
+    { "kind": "deck", "x": 920, "y": 400, "w": 100 }
+  ],
+  "sites": [
+    { "id": "west-wall", "x": 370, "floor": 580 },
+    { "id": "east-wall", "x": 730, "floor": 580 },
+    { "id": "west-tower", "x": 450, "floor": 480 },
+    { "id": "east-tower", "x": 640, "floor": 480 }
+  ]
+}

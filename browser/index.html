@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b19">
+  <title>Flucht — Die letzte Nacht</title>
+  <meta name="description" content="Ein Pixel-Abenteuer in acht Kapiteln: Entkomme dem Reaktorbruch, rette Boote in der Nachtwache und baue eigene Arenen.">
+  <link rel="icon" type="image/png" href="./assets/player-portrait.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="brandbar">
+      <a class="wordmark" href="./index.html" aria-label="Flucht, zurück zum Start">F<span>L</span>UCHT<span class="brand-dot">■</span></a>
+      <span id="edition" class="edition">KAMPAGNE / KAPITEL 01</span>
+      <nav class="tools" aria-label="Spieleinstellungen">
+        <a id="editor-return" href="./editor.html" hidden>↖ EDITOR</a>
+        <button id="sound-button" type="button" disabled aria-pressed="true" aria-label="Ton einschalten">TON AUS</button>
+        <button id="fullscreen-button" type="button" aria-label="Vollbild einschalten">⛶ <span>VOLLBILD</span></button>
+        <button id="pause-button" type="button" disabled aria-label="Spiel pausieren">Ⅱ</button>
+      </nav>
+    </header>
+
+    <div id="stage" class="stage" data-phase="menu">
+      <canvas id="game" width="960" height="540" tabindex="0" aria-label="Flucht, Kapitel 1. Steuerung mit Tastatur und Maus." aria-describedby="controls">
+        Zum Spielen bitte JavaScript aktivieren.
+      </canvas>
+      <div id="hud" class="hud" hidden>
+        <div class="vitals">
+          <span class="micro-label">ZUSTAND</span>
+          <canvas id="health" class="health" width="160" height="60" role="img" aria-label="7 von 7 Lebenspunkten"></canvas><span id="health-value" class="health-value"></span>
+          <div class="ammo-row"><canvas id="magazine" width="72" height="72" aria-label="Animierte Revolvertrommel"></canvas><div><span class="micro-label">MAGAZIN / R</span><span id="ammo-label">4 / 4</span><div class="reload-track"><span id="reload-progress"></span></div></div></div>
+          <div class="dash-status"><span id="dash-label">Q · AUSWEICHEN</span><div class="reload-track"><span id="dash-progress"></span></div></div>
+          <button id="pulse-button" class="pulse-button" type="button" hidden>C · EMP 1/1</button>
+          <div id="radiation-status" class="radiation-status" hidden><span id="radiation-label">☢ KONTAMINATION 0 %</span><div class="reload-track"><span id="radiation-progress"></span></div></div>
+        </div>
+        <div class="mission">
+          <span id="mission-label" class="micro-label">VERBINDUNG HERSTELLEN</span>
+          <div id="signals" class="signals"><span>01</span><span>02</span><span>03</span></div>
+          <span id="objective">Fabrikhof erreichen</span>
+          <span id="weather-status" class="weather-status" hidden></span>
+          <span id="mission-context" class="mission-context"></span>
+          <div id="warden-status" class="warden-status" hidden><strong id="warden-label"></strong><progress id="warden-health" aria-label="Lebenspunkte des Leitwächters"></progress><span id="warden-attack"></span></div>
+          <span id="objective-bearing" class="objective-bearing"></span>
+          <span id="cell-status"></span>
+          <div id="nightwatch-job" class="nightwatch-job" hidden><strong id="job-label"></strong><span id="job-progress"></span></div>
+          <span id="focus-status" class="focus-status" hidden></span>
+          <span id="equipment" class="equipment"></span>
+          <span id="coins" class="coin-counter">◈ 00</span>
+        </div>
+      </div>
+
+      <section id="overlay" class="overlay" aria-label="Kampagnenmenü">
+        <div id="menu-content" class="menu-layout">
+          <div class="title-block">
+            <p class="eyebrow"><span class="live-dot"></span> DIE LETZTE NACHT / ACHT KAPITEL · EINE LETZTE FREQUENZ</p>
+            <h1>FLUCHT<span class="title-mark">/</span></h1>
+            <p class="tagline">Der Reaktor zerfällt.<br> Eine Stimme bleibt.</p>
+            <button id="play-button" class="primary" type="button" disabled>KAMPAGNE STARTEN <span>↗</span></button>
+            <button id="resume-nightwatch" class="mode-button resume-nightwatch" type="button" hidden></button>
+            <button id="endless-button" class="mode-button" type="button" disabled>NACHTWACHE · NACH DEM FINALE</button>
+            <a class="mode-button editor-entry" href="./editor.html">STELLUNGSBAU · ARENA ERSTELLEN ↗</a>
+            <div class="chapter-picker"><select id="chapter-select" aria-label="Kapitel auswählen"></select><button id="chapter-start" type="button" disabled aria-label="Ausgewähltes Kapitel starten">↗</button></div>
+            <nav class="menu-links" aria-label="Hilfe und Sicherungen"><a href="./guide.html">FELDHANDBUCH</a><a href="./saves.html">SPIELSTAND & ARENEN SICHERN</a></nav>
+            <p id="load-status" class="load-status" role="status">Die Stadt wird geladen …</p>
+          </div>
+          <img class="hero-figure" src="./assets/player-portrait.png" alt="" aria-hidden="true">
+          <div class="dossier">
+            <div class="dossier-top"><span>NOAS ROUTE</span><span id="campaign-progress">00 / 08</span></div>
+            <h2 class="campaign-heading">Die letzte Nacht</h2>
+            <p>Block 7 brennt. Radioaktiver Staub zieht zur Stadt. Noa sucht ihre Schwester – und einen Weg aus der Sperrzone.</p>
+            <nav id="chapter-list" class="chapter-list" aria-label="Kapitel der Kampagne"></nav>
+            <div class="field-note"><img src="./assets/echo-portrait.png" alt="Echos Funkempfänger"><span>Wenn du das hörst,<br>ist noch Zeit.</span></div>
+          </div>
+        </div>
+        <div id="state-content" class="state-content" hidden>
+          <p id="state-tag" class="eyebrow"></p>
+          <h2 id="state-title"></h2>
+          <p id="state-text"></p>
+          <dl id="results" class="results" hidden></dl>
+          <div id="workshop" class="workshop" hidden>
+            <p id="build-stats" class="build-stats"></p><div id="build-stacks" class="build-stacks"></div>
+            <div class="nightwatch-overview"><div id="wave-forecast" class="wave-forecast" hidden></div>
+            <div id="nightwatch-briefing" class="nightwatch-briefing" hidden></div></div>
+            <details id="wave-intel" class="field-guide wave-intel" hidden><summary id="wave-intel-summary"></summary><dl id="wave-intel-entries"></dl></details>
+            <details id="sortie-planning" class="sortie-planning" hidden><summary id="sortie-summary"></summary><p id="weather-forecast"></p><div id="contract-options" class="contract-options" role="group" aria-label="Einsatzrisiko für die nächste Welle"></div><p class="shop-note">Freiwillig ab Welle 4. Nur für die nächste Welle; danach wieder Sicherer Kanal. Die Prämie gibt es beim Wellenabschluss.</p></details>
+            <nav id="workshop-tabs" class="workshop-tabs" aria-label="Werkstattbereiche" hidden></nav>
+            <div id="workshop-loadout" class="workshop-columns"><section><h3 class="shop-heading">ARSENAL / DREI ENTWICKLUNGSSTUFEN</h3><div id="workshop-arsenal"></div></section>
+            <section><h3 class="shop-heading">MODULE / STAPELBAR</h3><div id="workshop-items"></div>
+              <div class="supply-actions"><button id="workshop-reroll" type="button"></button><button id="workshop-heal" type="button"></button></div>
+              <p class="shop-note">Drei Angebote pro Werkstatt. Neue Module kosten Münzen; jeder weitere Wechsel kostet eine mehr. Waffenwechsel startet das Nachladen.</p>
+            </section></div>
+            <section id="construction" hidden><h3 class="shop-heading">TAKTIKTAFEL / BAUPLATZ WÄHLEN</h3><div class="defense-layout"><div><div class="tactical-map"><canvas id="tactical-map" width="560" height="320" aria-label="Arenaübersicht mit Geschützreichweite"></canvas><div id="site-selectors"></div></div><p class="shop-note">Gestrichelter Kreis: Reichweite des gewählten Geschützes. Gelände kann die Schusslinie blockieren.</p></div><div id="build-sites"></div></div><p class="shop-note">Fünf Baustufen. Ab Geschützstufe 2: Spezialisierung / Umbau für 8 Münzen. Kryo + Rail erzeugen Kryobruch. Vollständige Mauerreparatur hier: 3 Münzen. Im Kampf: neben der Barrikade E halten, +6 Haltbarkeit für 3 Münzen.</p></section>
+            <section id="research" hidden><h3 class="shop-heading">FORSCHUNG / GILT FÜR DIESE NACHTWACHE</h3><div id="research-items"></div></section>
+            <p id="checkpoint-status" class="checkpoint-status" hidden></p>
+            <p id="workshop-status" role="status"></p>
+          </div>
+          <div id="journal" class="journal" hidden><span class="micro-label">LETZTE FUNKSPRÜCHE</span><div id="journal-entries"></div></div>
+          <details id="field-guide" class="field-guide" hidden><summary>FELDHANDBUCH / GEGNER DIESES ABSCHNITTS</summary><dl id="field-guide-entries"></dl></details>
+          <div class="state-actions"><p id="workshop-balance" class="eyebrow" role="status"></p><button id="primary-button" class="primary" type="button"></button>
+          <button id="secondary-button" class="secondary" type="button">ZUM START</button></div>
+        </div>
+      </section>
+      <section id="story-panel" class="story-panel" hidden aria-label="Geschichte">
+        <div class="scene-heading"><span id="story-place" class="eyebrow"></span><h2 id="story-title"></h2><p id="story-subtitle"></p></div>
+        <div class="scene-dialogue"><img id="story-portrait" alt=""><div><span id="story-speaker" class="eyebrow"></span><p id="story-text" aria-hidden="true"></p><p id="story-fulltext" class="sr-only" aria-live="polite"></p></div></div>
+        <div class="scene-actions"><span id="story-count"></span><button id="story-skip" class="secondary" type="button">SZENE ÜBERSPRINGEN</button><button id="story-next" class="primary" type="button">WEITER ↗</button></div>
+      </section>
+
+      <aside id="radio" class="radio" hidden aria-label="Funkspruch von Echo">
+        <div class="radio-speaker"><img id="radio-portrait" src="./assets/echo-portrait.png" alt=""><span><span id="radio-name">ECHO</span><br><small>FUNKVERBINDUNG</small></span></div>
+        <p id="radio-text" aria-live="polite"></p>
+      </aside>
+      <div id="hint" class="hint" hidden><kbd>E</kbd><span></span></div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="damage-flash" class="damage-flash"></div>
+    </div>
+
+    <div class="chapter-strip"><span><span id="chapter-label">01</span> <b>/</b> <span id="sector">DIE LETZTE FREQUENZ</span></span><span id="run-status">ACHT KAPITEL · DIE LETZTE NACHT</span></div>
+    <section id="appearance" class="appearance" aria-label="Freischaltbare Outfits"><canvas id="skin-preview" width="48" height="72" aria-hidden="true"></canvas><div><label for="skin-select">NOAS OUTFIT · REIN KOSMETISCH</label><select id="skin-select"></select><span id="skin-progress"></span></div></section>
+    <div id="controls" class="controls">
+      <span><kbd>A</kbd><kbd>D</kbd> Laufen</span><span><kbd>LEER</kbd> Springen</span><span><kbd>SHIFT</kbd> Ducken</span><span><kbd>S</kbd> Plattform verlassen</span>
+      <span><kbd>MAUS</kbd><span class="or-key"> / <kbd>F</kbd></span> Schießen</span><span><kbd>Q</kbd> Ausweichen</span><span><kbd>E</kbd> Interagieren</span><span><kbd>R</kbd> Nachladen</span><span><kbd>1–4</kbd> Waffe</span><span class="nightwatch-control"><kbd>C</kbd> EMP</span><span class="nightwatch-control"><kbd>V</kbd> Geschützfokus</span><span><kbd>ESC</kbd> Pause</span>
+    </div>
+    <nav id="touch-controls" class="touch-controls" aria-label="Touchsteuerung">
+      <button type="button" data-key="KeyA" aria-label="Nach links laufen">◀</button>
+      <button type="button" data-key="KeyD" aria-label="Nach rechts laufen">▶</button>
+      <button type="button" data-key="Space" aria-label="Springen">↑</button>
+      <button type="button" data-key="KeyS" aria-label="Plattform nach unten verlassen">↓</button>
+      <button type="button" data-key="KeyF" aria-label="Schießen">◎</button>
+      <button type="button" data-key="KeyQ" aria-label="Ausweichen">⇥</button>
+      <button type="button" data-key="KeyX" aria-label="Waffe wechseln">↻</button><button type="button" data-key="KeyR" aria-label="Nachladen">R</button>
+      <button type="button" class="nightwatch-control" data-key="KeyV" aria-label="Geschützziel markieren">V</button>
+      <button type="button" data-key="KeyE" aria-label="Interagieren">E</button>
+    </nav>
+    <footer class="page-footer"><span>DIE LETZTE NACHT.</span><a href="./guide.html#credits" target="_blank" rel="noopener">MITWIRKENDE & QUELLEN ↗</a></footer>
+  </main>
+  <noscript><p class="noscript-note">Zum Spielen bitte JavaScript aktivieren. Das <a href="./guide.html">Feldhandbuch</a> kannst du auch ohne JavaScript lesen.</p></noscript>
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>
