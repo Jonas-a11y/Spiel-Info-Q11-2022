@@ -519,7 +519,7 @@ function updateBreach(game) {
   }
 }
 
-function updateLifts(game) {
+export function updateLifts(game) {
   const p = game.player;
   for (const lift of game.lifts) {
     if (!game.stations[lift.poweredBy].active) continue;

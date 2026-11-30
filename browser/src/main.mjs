@@ -10,7 +10,9 @@ import { weapons, maxHealth, weaponStats, equipWeapon, prepareShop } from './ars
 import { renderWorkshop } from './workshop-ui.mjs';
 import { arenaForWave } from './nightwatch-arenas.mjs';
 import { encounterNotes } from './bestiary.mjs';
-import { nightwatchSaveKey, decodeNightwatch } from './nightwatch-save.mjs';
+import { nightwatchSaveKey, decodeNightwatch, encodeNightwatch } from './nightwatch-save.mjs';
+import { campaignSaveKey, decodeCampaign, encodeCampaign, checkpointName } from './campaign-save.mjs';
+import { saveRevisionKey } from './save-file.mjs';
 import { nightwatch, startWave } from './endless.mjs';
 import { skins, skinUnlocked } from './cosmetics.mjs';
 import { chapterEnding } from './story.mjs';
@@ -43,9 +45,53 @@ let storyIndex = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let completed = new Set();
 let waveRecord = 0, selectedSkin = 'noa';
+let selectedChapter = 0, saveRevision = null, invalidated = false, confirmedStart = null;
 try {
   ({ completed, waveRecord, selectedSkin } = readProgress(localStorage));
+  saveRevision = localStorage.getItem(saveRevisionKey);
 } catch { /* Chapter selection still works when browser storage is unavailable. */ }
+
+function saveGame() {
+  if (invalidated || game.phase === 'menu' || game.level.customArena) return;
+  if (game.endless && game.phase !== 'workshop') return;
+  let message;
+  try {
+    if (localStorage.getItem(saveRevisionKey) !== saveRevision) { invalidateSave(); return; }
+    localStorage.setItem(game.endless ? nightwatchSaveKey : campaignSaveKey, game.endless ? encodeNightwatch(game) : encodeCampaign(game));
+    message = game.endless ? 'Gesichert · Nächster Einstieg in dieser Wellenpause, einschließlich deiner Käufe.'
+      : 'Gesichert · Kapitel ' + game.level.chapter + ' · ' + checkpointName(game) + '. Ausrüstung und Missionsfortschritt bleiben erhalten.';
+  } catch { message = 'Speichern nicht möglich. Dein Browser verweigert den Zugriff oder der Speicher ist voll. Lass diesen Tab geöffnet.'; }
+  $('save-status-line').textContent = $('checkpoint-status').textContent = message;
+}
+
+function invalidateSave() {
+  invalidated = true;
+  clearInput();
+  audio?.setPhase('menu');
+  try { sessionStorage.removeItem(arenaPlayKey); } catch {}
+  if (game.level.customArena) history.replaceState(null, '', location.pathname);
+  location.reload();
+}
+window.addEventListener('storage', event => {
+  if (event.key === saveRevisionKey && event.newValue && event.newValue !== saveRevision) invalidateSave();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) { invalidated = true; location.reload(); }
+});
+window.addEventListener('pagehide', saveGame);
+
+function requestNewRun(kind, start) {
+  let exists = false;
+  try { exists = !!localStorage.getItem(kind === 'campaign' ? campaignSaveKey : nightwatchSaveKey); } catch {}
+  if (!exists) { start(); return; }
+  confirmedStart = start;
+  $('replace-text').textContent = kind === 'campaign'
+    ? 'Der aktuelle Kampagnenstand wird durch einen neuen Kapitelstart ersetzt. Kapitelabschlüsse, Outfits und Nachtwache bleiben erhalten. Deine bisherige Ausrüstung kannst du mit einer Sicherungsdatei bewahren.'
+    : 'Die gespeicherte Wellenpause wird durch eine neue Nachtwache ersetzt. Kampagne, Rekord und Outfits bleiben erhalten.';
+  $('replace-run').showModal();
+}
+$('replace-confirm').onclick = () => { $('replace-run').close(); confirmedStart(); confirmedStart = null; };
+$('replace-cancel').onclick = () => { $('replace-run').close(); confirmedStart = null; };
 
 function nextChapter() {
   const index = chapters.findIndex(level => !completed.has(level.chapter));
@@ -53,18 +99,26 @@ function nextChapter() {
 }
 
 function updateChapterMenu() {
-  let savedRun = null;
-  try { savedRun = decodeNightwatch(localStorage.getItem(nightwatchSaveKey)); } catch {}
+  let savedRun = null, savedCampaign = null;
+  try {
+    savedRun = decodeNightwatch(localStorage.getItem(nightwatchSaveKey));
+    savedCampaign = decodeCampaign(localStorage.getItem(campaignSaveKey));
+  } catch {}
   $('resume-nightwatch').hidden = !savedRun;
   $('resume-nightwatch').textContent = savedRun ? 'NACHTWACHE FORTSETZEN · WELLE ' + (savedRun.endless.wave + 1) + ' ↗' : '';
   $('endless-button').disabled = !completed.has(8);
   $('endless-button').textContent = completed.has(8) ? (savedRun ? 'NEUE NACHTWACHE · REKORD ' : 'NACHTWACHE ↗ · REKORD ') + waveRecord : 'NACHTWACHE · NACH DEM FINALE';
   updateSkins();
   $('campaign-progress').textContent = String(completed.size).padStart(2, '0') + ' / 0' + chapters.length;
-  $('play-button').textContent = completed.size === chapters.length ? 'GESCHICHTE NEU ERLEBEN ↗'
+  $('play-button').textContent = savedCampaign ? 'KAMPAGNE FORTSETZEN ↗' : completed.size === chapters.length ? 'GESCHICHTE NEU ERLEBEN ↗'
     : completed.size ? 'WEITER IN KAPITEL 0' + (nextChapter() + 1) + ' ↗' : 'GESCHICHTE BEGINNEN ↗';
+  $('campaign-save').textContent = savedCampaign ? 'Kapitel 0' + savedCampaign.level.chapter + ' · ' + savedCampaign.level.title + '\n' + checkpointName(savedCampaign)
+    : 'Dein Weg wird automatisch in diesem Browser gesichert.';
+  selectChapter(savedCampaign ? savedCampaign.level.chapter - 1 : nextChapter());
   for (const button of $('chapter-list').children) {
-    button.classList.toggle('completed', completed.has(Number(button.dataset.chapter) + 1));
+    const level = chapters[Number(button.dataset.chapter)], done = completed.has(level.chapter);
+    button.classList.toggle('completed', done);
+    button.setAttribute('aria-label', 'Kapitel ' + level.chapter + ': ' + level.title + (done ? ' · abgeschlossen' : ''));
   }
 }
 
@@ -73,11 +127,17 @@ for (const [index, level] of chapters.entries()) {
   button.type = 'button'; button.disabled = true; button.dataset.chapter = index;
   const number = document.createElement('span'); number.textContent = '0' + level.chapter;
   const title = document.createElement('span'); title.textContent = level.title;
-  button.append(number, title); button.addEventListener('click', () => startCampaign(index));
+  button.append(number, title); button.addEventListener('click', () => selectChapter(index));
   $('chapter-list').append(button);
-  const option = document.createElement('option');
-  option.value = index; option.textContent = '0' + level.chapter + ' / ' + level.title;
-  $('chapter-select').append(option);
+}
+
+function selectChapter(index) {
+  selectedChapter = index;
+  const level = chapters[index];
+  for (const button of $('chapter-list').children) button.setAttribute('aria-pressed', String(Number(button.dataset.chapter) === index));
+  $('chapter-preview-title').textContent = '0' + level.chapter + ' / ' + level.title;
+  $('chapter-preview-text').textContent = level.story.subtitle;
+  $('chapter-start').textContent = 'KAPITEL 0' + level.chapter + ' NEU STARTEN ↗';
 }
 
 function updateSkins() {
@@ -109,6 +169,7 @@ function clearInput() {
 
 function consumeEvents() {
   for (const event of game.events.splice(0)) {
+    if (event.type === 'station') saveGame();
     audio.play(event.type === 'complete' && game.level.finale ? 'beacon' : event.type === 'shot' ? 'shot-' + event.weapon : event.type,
       event.x === undefined ? 0 : (event.x - game.player.x) / 600);
     if (event.type === 'hurt') flash = 0.2;
@@ -142,10 +203,10 @@ function startGame(level, inventory, checkpoint = null) {
   game = checkpoint || createGame(level, level.customArena ? { coins: level.customArena.mission.startCoins } : inventory);
   if (level.mode === 'endless' && !level.customArena && !checkpoint) { try { localStorage.removeItem(nightwatchSaveKey); } catch {} }
   game.skin = selectedSkin;
-  game.phase = checkpoint ? 'workshop' : 'story';
+  if (!checkpoint) game.phase = 'story';
   sceneTime = 0; dialogueTime = 0; storyIndex = 0;
-  camera.x = 0;
-  camera.y = game.level.height - VIEW_HEIGHT;
+  camera.x = checkpoint ? Math.max(0, Math.min(level.width - VIEW_WIDTH, game.player.x - VIEW_WIDTH * .38)) : 0;
+  camera.y = checkpoint ? Math.max(0, Math.min(level.height - VIEW_HEIGHT, game.player.y - 150)) : game.level.height - VIEW_HEIGHT;
   shot = null;
   hitstop = 0;
   effects.length = 0;
@@ -201,6 +262,7 @@ function updatePhase() {
   $('workshop').scrollTop = 0;
   stage.dataset.phase = game.phase;
   stage.dataset.mode = game.endless ? 'endless' : 'campaign';
+  $('mission-context').hidden = !game.endless;
   stage.classList.toggle('custom-arena', !!game.level.customArena);
   const inGame = game.phase === 'playing';
   $('overlay').hidden = inGame || game.phase === 'story';
@@ -220,11 +282,13 @@ function updatePhase() {
   }
   if (game.phase === 'dead' && game.endless && !game.level.customArena) { try { localStorage.removeItem(nightwatchSaveKey); } catch {} }
   $('workshop').hidden = game.phase !== 'workshop';
-  $('secondary-button').hidden = game.phase === 'workshop' && !game.endless;
+  $('save-controls').hidden = game.level.customArena || !['paused', 'dead', 'complete'].includes(game.phase);
+  $('save-now').hidden = !!game.endless;
+  if (game.endless) $('save-status-line').textContent = 'Die Nachtwache wird in jeder Wellenpause gesichert. Bei einer Niederlage endet dieser Lauf.';
   $('signals').replaceChildren(...game.stations.map((station, index) => {
     const span = document.createElement('span'); span.textContent = '0' + (index + 1); return span;
   }));
-  if (game.phase === 'workshop') renderWorkshop(game);
+  if (game.phase === 'workshop') renderWorkshop(game, saveGame);
   const guide = ['paused', 'dead'].includes(game.phase) ? encounterNotes(game) : [];
   $('field-guide').hidden = guide.length === 0;
   if (guide.length) $('field-guide-entries').replaceChildren(...guide.map(({ name, advice }) => {
@@ -277,6 +341,7 @@ function updatePhase() {
     clearInput();
     $('primary-button').focus({ preventScroll: true });
   }
+  saveGame();
 }
 
 function pause() {
@@ -323,6 +388,7 @@ function pressKey(code, repeat = false) {
 }
 
 window.addEventListener('keydown', event => {
+  if ($('replace-run').open) return;
   if (event.target instanceof HTMLSelectElement) return;
   if (event.target instanceof HTMLElement && event.target.closest('button, summary, a') && ['Space', 'Enter'].includes(event.code)) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'].includes(event.code)) event.preventDefault();
@@ -330,7 +396,11 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', () => { clearInput(); if (game.phase === 'playing') pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && game.phase === 'playing') pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if (game.phase === 'playing') pause();
+  saveGame();
+});
 
 canvas.addEventListener('pointermove', event => {
   pointer.x = event.clientX;
@@ -380,9 +450,15 @@ $('resume-nightwatch').addEventListener('click', () => {
   if (checkpoint) startGame(nightwatch, undefined, checkpoint);
   else updateChapterMenu();
 });
-$('endless-button').addEventListener('click', () => startGame(nightwatch, { coins: 12 }));
-$('play-button').addEventListener('click', () => startCampaign(nextChapter()));
-$('chapter-start').addEventListener('click', () => startCampaign(Number($('chapter-select').value)));
+$('endless-button').addEventListener('click', () => requestNewRun('nightwatch', () => startGame(nightwatch, { coins: 12 })));
+$('play-button').addEventListener('click', () => {
+  let checkpoint = null;
+  try { checkpoint = decodeCampaign(localStorage.getItem(campaignSaveKey)); } catch {}
+  if (checkpoint) { chapterIndex = checkpoint.level.chapter - 1; startGame(checkpoint.level, undefined, checkpoint); }
+  else requestNewRun('campaign', () => startCampaign(nextChapter()));
+});
+$('chapter-start').addEventListener('click', () => requestNewRun('campaign', () => startCampaign(selectedChapter)));
+$('save-now').addEventListener('click', saveGame);
 $('story-next').addEventListener('click', advanceStory);
 $('story-skip').addEventListener('click', finishStory);
 $('pause-button').addEventListener('click', pause);
@@ -399,12 +475,13 @@ $('primary-button').addEventListener('click', () => {
     canvas.focus({ preventScroll: true });
   } else if (game.phase === 'complete') {
     if (game.level.customArena) { startGame(game.level); return; }
-    if (game.level.finale) startGame(nightwatch, game.inventory);
+    if (game.level.finale) requestNewRun('nightwatch', () => startGame(nightwatch, game.inventory));
     else startCampaign(chapterIndex + 1, game.inventory);
   }
 });
 
 $('secondary-button').addEventListener('click', () => {
+  saveGame();
   if (game.level.customArena) history.replaceState(null, '', location.pathname);
   chapterIndex = 0;
   game = createGame(chapters[0]);
@@ -416,7 +493,7 @@ $('secondary-button').addEventListener('click', () => {
   effects.length = 0;
   clearInput();
   updatePhase();
-  ($('resume-nightwatch').hidden ? $('play-button') : $('resume-nightwatch')).focus({ preventScroll: true });
+  $('play-button').focus({ preventScroll: true });
 });
 function updateSoundButton() {
   $('sound-button').textContent = audio.enabled ? 'TON AN' : 'TON AUS';

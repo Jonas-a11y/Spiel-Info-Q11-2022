@@ -30,7 +30,7 @@
         <div class="vitals">
           <span class="micro-label">ZUSTAND</span>
           <canvas id="health" class="health" width="160" height="60" role="img" aria-label="7 von 7 Lebenspunkten"></canvas><span id="health-value" class="health-value"></span>
-          <div class="ammo-row"><canvas id="magazine" width="72" height="72" aria-label="Animierte Revolvertrommel"></canvas><div><span class="micro-label">MAGAZIN / R</span><span id="ammo-label">4 / 4</span><div class="reload-track"><span id="reload-progress"></span></div></div></div>
+          <div class="ammo-row"><canvas id="magazine" width="72" height="72" aria-label="Animierte Revolvertrommel"></canvas><div><span id="equipment" class="equipment"></span><span id="ammo-label">4 / 4</span><div class="reload-track"><span id="reload-progress"></span></div></div></div>
           <div class="dash-status"><span id="dash-label">Q · AUSWEICHEN</span><div class="reload-track"><span id="dash-progress"></span></div></div>
           <button id="pulse-button" class="pulse-button" type="button" hidden>C · EMP 1/1</button>
           <div id="radiation-status" class="radiation-status" hidden><span id="radiation-label">☢ KONTAMINATION 0 %</span><div class="reload-track"><span id="radiation-progress"></span></div></div>
@@ -46,7 +46,6 @@
           <span id="cell-status"></span>
           <div id="nightwatch-job" class="nightwatch-job" hidden><strong id="job-label"></strong><span id="job-progress"></span></div>
           <span id="focus-status" class="focus-status" hidden></span>
-          <span id="equipment" class="equipment"></span>
           <span id="coins" class="coin-counter">◈ 00</span>
         </div>
       </div>
@@ -54,24 +53,32 @@
       <section id="overlay" class="overlay" aria-label="Kampagnenmenü">
         <div id="menu-content" class="menu-layout">
           <div class="title-block">
-            <p class="eyebrow"><span class="live-dot"></span> DIE LETZTE NACHT / ACHT KAPITEL · EINE LETZTE FREQUENZ</p>
+            <p class="eyebrow"><span class="live-dot"></span> ACHT KAPITEL · EINE LETZTE FREQUENZ</p>
             <h1>FLUCHT<span class="title-mark">/</span></h1>
             <p class="tagline">Der Reaktor zerfällt.<br> Eine Stimme bleibt.</p>
+            <p class="menu-intro">Block 7 brennt. Noa sucht ihre Schwester – und einen Weg aus der Sperrzone.</p>
             <button id="play-button" class="primary" type="button" disabled>KAMPAGNE STARTEN <span>↗</span></button>
-            <button id="resume-nightwatch" class="mode-button resume-nightwatch" type="button" hidden></button>
-            <button id="endless-button" class="mode-button" type="button" disabled>NACHTWACHE · NACH DEM FINALE</button>
-            <a class="mode-button editor-entry" href="./editor.html">STELLUNGSBAU · ARENA ERSTELLEN ↗</a>
-            <div class="chapter-picker"><select id="chapter-select" aria-label="Kapitel auswählen"></select><button id="chapter-start" type="button" disabled aria-label="Ausgewähltes Kapitel starten">↗</button></div>
-            <nav class="menu-links" aria-label="Hilfe und Sicherungen"><a href="./guide.html">FELDHANDBUCH</a><a href="./saves.html">SPIELSTAND & ARENEN SICHERN</a></nav>
+            <p id="campaign-save" class="campaign-save"></p>
+            <div class="menu-modes">
+              <section><h2>Nachtwache <span>ÜBERLEBEN</span></h2><p>Halte die Insel. Baue deine Stellung aus. Jede Welle fordert mehr.</p>
+                <button id="resume-nightwatch" class="mode-button resume-nightwatch" type="button" hidden></button>
+                <button id="endless-button" class="mode-button" type="button" disabled>NACHTWACHE · NACH DEM FINALE</button>
+              </section>
+              <section><h2>Stellungsbau <span>GESTALTEN</span></h2><p>Deine Arena, deine Wellen, deine Geschichte. Bauen und als Datei teilen.</p>
+                <a class="mode-button editor-entry" href="./editor.html">EDITOR ÖFFNEN ↗</a>
+              </section>
+            </div>
+            <nav class="menu-links" aria-label="Hilfe und Spielstände"><a href="./guide.html">FELDHANDBUCH ↗</a><a href="./saves.html">SPIELSTÄNDE VERWALTEN ↗</a></nav>
             <p id="load-status" class="load-status" role="status">Die Stadt wird geladen …</p>
           </div>
           <img class="hero-figure" src="./assets/player-portrait.png" alt="" aria-hidden="true">
           <div class="dossier">
             <div class="dossier-top"><span>NOAS ROUTE</span><span id="campaign-progress">00 / 08</span></div>
             <h2 class="campaign-heading">Die letzte Nacht</h2>
-            <p>Block 7 brennt. Radioaktiver Staub zieht zur Stadt. Noa sucht ihre Schwester – und einen Weg aus der Sperrzone.</p>
+            <p>Kapitel auswählen und einzeln neu beginnen.</p>
             <nav id="chapter-list" class="chapter-list" aria-label="Kapitel der Kampagne"></nav>
-            <div class="field-note"><img src="./assets/echo-portrait.png" alt="Echos Funkempfänger"><span>Wenn du das hörst,<br>ist noch Zeit.</span></div>
+            <div class="chapter-preview" aria-live="polite"><h3 id="chapter-preview-title"></h3><p id="chapter-preview-text"></p></div>
+            <button id="chapter-start" class="mode-button" type="button" disabled>KAPITEL NEU STARTEN ↗</button>
           </div>
         </div>
         <div id="state-content" class="state-content" hidden>
@@ -98,6 +105,7 @@
           </div>
           <div id="journal" class="journal" hidden><span class="micro-label">LETZTE FUNKSPRÜCHE</span><div id="journal-entries"></div></div>
           <details id="field-guide" class="field-guide" hidden><summary>FELDHANDBUCH / GEGNER DIESES ABSCHNITTS</summary><dl id="field-guide-entries"></dl></details>
+          <div id="save-controls" class="save-controls" hidden><p id="save-status-line" role="status"></p><button id="save-now" class="secondary" type="button">JETZT SICHERN</button><a href="./saves.html">SPIELSTÄNDE VERWALTEN ↗</a></div>
           <div class="state-actions"><p id="workshop-balance" class="eyebrow" role="status"></p><button id="primary-button" class="primary" type="button"></button>
           <button id="secondary-button" class="secondary" type="button">ZUM START</button></div>
         </div>
@@ -137,6 +145,7 @@
     <footer class="page-footer"><span>DIE LETZTE NACHT.</span><a href="./guide.html#credits" target="_blank" rel="noopener">MITWIRKENDE & QUELLEN ↗</a></footer>
   </main>
   <noscript><p class="noscript-note">Zum Spielen bitte JavaScript aktivieren. Das <a href="./guide.html">Feldhandbuch</a> kannst du auch ohne JavaScript lesen.</p></noscript>
+  <dialog id="replace-run" class="save-dialog" aria-labelledby="replace-title"><h2 id="replace-title">Einen neuen Weg beginnen?</h2><p id="replace-text"></p><a href="./saves.html">Bisherigen Stand als Datei sichern ↗</a><div class="dialog-actions"><button id="replace-cancel" class="secondary" type="button" autofocus>ABBRECHEN</button><button id="replace-confirm" class="primary" type="button">NEU BEGINNEN</button></div></dialog>
   <script type="module" src="./src/main.mjs"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import { buildSites } from './defenses.mjs';
 import { arenaProps, drawArenaProps } from './arena-props.mjs';
 import { missionEditor } from './arena-mission-editor.mjs';
 import { libraryEditor } from './arena-library.mjs';
+import { saveRevisionKey } from './save-file.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('arena-canvas'), ctx = canvas.getContext('2d');
 const copy = value => structuredClone(value), snap = value => Math.round(value / 20) * 20;
@@ -21,6 +22,20 @@ for (const arena of arenas) {
 }
 const renderMission = missionEditor(() => draft, commit);
 const library = libraryEditor(() => draft, commit, status);
+for (const button of document.querySelectorAll('[data-editor-tab]')) {
+  button.onclick = () => {
+    for (const view of document.querySelectorAll('[data-editor-view]')) view.hidden = view.dataset.editorView !== button.dataset.editorTab;
+    for (const tab of document.querySelectorAll('[data-editor-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
+    drag = null; hover = null; draw();
+  };
+}
+window.addEventListener('storage', event => {
+  if (event.key === saveRevisionKey && event.newValue) {
+    sessionStorage.removeItem(arenaPlayKey);
+    location.reload();
+  }
+});
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 $('arena-prop-type').replaceChildren(...arenaProps.map(prop => { const option = document.createElement('option'); option.value = prop.id; option.textContent = prop.name; return option; }));
 $('arena-prop-type').onchange = () => { chooseTool('prop'); status('Kulissenobjekt gewählt. Im Bauplan setzen oder mit Pfeilen und Enter platzieren.'); };
 
@@ -240,5 +255,4 @@ $('arena-test').onclick = () => {
   try { sessionStorage.setItem(arenaPlayKey, JSON.stringify(validateArena(draft))); location.href = './index.html?arena=custom'; }
   catch (error) { status('Probespiel konnte nicht gestartet werden: ' + error.message, true); }
 };
-$('mission-test').onclick = () => $('arena-test').click();
 render();

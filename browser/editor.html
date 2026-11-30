@@ -10,8 +10,9 @@
   <main class="editor-shell">
     <header class="brandbar"><a class="wordmark" href="./index.html">F<span>L</span>UCHT<span class="brand-dot">■</span></a><span class="edition">INSELSTATION / PLANUNGSBÜRO</span><a href="./index.html">↖ ZUM SPIEL</a></header>
     <section class="editor-heading"><div><p class="eyebrow">BAU EINEN ORT, DER STANDHÄLT.</p><h1>STELLUNGS<span>BAU</span></h1><p>Deine Insel. Deine Schusslinien. Eine weitere Nacht.</p></div><button id="arena-test" class="primary" type="button">PROBESPIEL STARTEN ↗</button></section>
-    <nav class="editor-sections" aria-label="Editorbereiche"><a href="#arena-canvas">01 / BAUPLAN</a><a href="#mission-settings">02 / EINSATZPLAN</a><a href="#library-section">03 / MEINE ARENEN</a></nav>
-    <div class="editor-layout">
+    <nav class="editor-sections" aria-label="Editorbereiche"><button type="button" data-editor-tab="build" aria-pressed="true" aria-controls="build-view">01 / BAUEN</button><button type="button" data-editor-tab="waves" aria-pressed="false" aria-controls="mission-settings">02 / WELLEN</button><button type="button" data-editor-tab="story" aria-pressed="false" aria-controls="story-view">03 / GESCHICHTE</button><button type="button" data-editor-tab="share" aria-pressed="false" aria-controls="share-view">04 / TEILEN</button></nav>
+    <div class="editor-statusbar"><p id="editor-status" role="status">Steg oder Deckung wählen, dann in den Bauplan klicken.</p><div class="editor-plan-footer"><span id="part-count">00 / 32 BAUTEILE</span><div><button id="arena-undo" type="button" disabled>↶ ZURÜCK</button><button id="arena-redo" type="button" disabled>↷ VOR</button></div></div></div>
+    <div id="build-view" class="editor-layout" data-editor-view="build">
       <section class="editor-plan" aria-label="Arena bearbeiten">
         <div class="editor-toolbar" role="group" aria-label="Bauwerkzeug">
           <button data-tool="select" aria-pressed="true" type="button">↖ WÄHLEN / ZIEHEN</button>
@@ -22,8 +23,6 @@
         </div>
         <div class="editor-prop-picker"><label for="arena-prop-type">KULISSENOBJEKT</label><select id="arena-prop-type"></select><span>Nur Gestaltung · keine Kollision</span></div>
         <div class="editor-canvas-wrap"><canvas id="arena-canvas" width="1120" height="640" tabindex="0" aria-label="Bauplan: Bauteile setzen oder ziehen. Ausgewähltes Element mit Pfeiltasten verschieben." aria-describedby="editor-controls"></canvas></div>
-        <div class="editor-plan-footer"><span id="part-count">00 / 32 BAUTEILE</span><div><button id="arena-undo" type="button" disabled>↶ ZURÜCK</button><button id="arena-redo" type="button" disabled>↷ VOR</button></div></div>
-        <p id="editor-status" role="status">Steg oder Deckung wählen, dann in den Bauplan klicken.</p>
         <p id="editor-controls" class="editor-note">Ziehen oder Pfeiltasten: 20-Pixel-Raster. Mit Bauwerkzeug bewegen Pfeile die Vorschau, Enter setzt das Bauteil. Mit Auswahlwerkzeug: Entf löscht. Strg / ⌘ Z: rückgängig. Stege sind von unten durchlässig; Deckungen stoppen auch Schüsse. Schraffierte Freiräume sichern Start, Zugänge und Funkplattformen.</p>
         <details class="editor-help"><summary>SO WIRD DEINE ARENA SPIELBAR</summary><p>Der Boden, Noas Start, die drei Funkplattformen und die gegnerischen Anflüge bleiben fest. Dazwischen baust du bis zu 32 Stege und Deckungen. Sechs Arten von Kulissenobjekten gestalten den Ort, ohne Wege oder Schüsse zu blockieren. Beim Versetzen einer eigenen Plattform reisen ihre Geschützplätze mit.</p><p>Im Einsatzplan bestimmst du Startvorrat, Einführung und Wellen. Alternativ läuft die Nachtwache fortlaufend. Deine Stellung bleibt erhalten. Probespiele zählen nicht für Rekorde oder Skins und ersetzen keine gespeicherte Nachtwache.</p><p>Prüfe Sprungwege und Schusslinien im Spiel. Die Bauprüfung erkennt Überlappungen und versperrte Standflächen; sie garantiert keinen leichten Weg durch jede Welle.</p></details>
       </section>
@@ -42,6 +41,21 @@
           <button id="part-delete" type="button" disabled>BAUTEIL ENTFERNEN</button>
           <p class="editor-note">Bauplätze im Plan wählen und ziehen. Für Geschütze rastet die Höhe auf einer passenden Standfläche ein.</p>
         </section>
+      </aside>
+    </div>
+    <section id="mission-settings" class="editor-mission" data-editor-view="waves" hidden aria-labelledby="mission-heading">
+      <div class="mission-heading"><div><p class="eyebrow">EINSATZLEITUNG / DRAMATURGIE</p><h2 id="mission-heading">Jede Welle ein neuer Einsatz.</h2></div></div>
+      <div class="mission-settings"><label>EINSATZART<select id="mission-mode"><option value="endless">Fortlaufende Nachtwache</option><option value="custom">Eigener Einsatz mit Abschluss</option></select></label><label>STARTVORRAT · MÜNZEN<input id="mission-coins" type="number" min="12" max="120" value="12"></label><p class="editor-note">Eigene Einsätze haben 1–12 Wellen. Alle Baupläne sind verfügbar; Käufe und Kerne kosten weiterhin Vorräte. Nach der letzten Welle folgt dein Abschluss.</p></div>
+      <div class="mission-wave-toolbar"><span id="wave-count"></span><button id="wave-add" type="button" hidden>+ WELLE HINZUFÜGEN</button></div>
+      <div id="mission-waves" class="mission-waves"></div>
+      <p class="editor-note">Gegnerzahl schließt den Boss ein. Formation und Stärke bestimmen Gegnerarten, Leben, Tempo und Eliteeinheiten; die Aufklärung im Spiel zeigt den genauen Mix. Pro Welle kann der Funkauftrag freiwillig oder für den Abschluss nötig sein. Bei einem Pflichtziel bleiben Welle und Wegweiser aktiv, bis das Boot verbunden ist. Eine eigene Welle wird nicht durch einen Risikovertrag verändert.</p>
+    </section>
+    <section id="story-view" class="editor-mission" data-editor-view="story" aria-labelledby="story-heading" hidden>
+      <div class="mission-heading"><div><p class="eyebrow">FUNK AUS DEINER WELT</p><h2 id="story-heading">Gib dem Einsatz einen Grund.</h2></div></div>
+      <p class="editor-note">Die Einführung begrüßt die Spieler vor der ersten Welle. Der Abschluss folgt nach der letzten eigenen Welle; für eine fortlaufende Nachtwache entfällt er. Funksprüche zwischen den Wellen schreibst du unter „Wellen“.</p>
+      <div class="mission-story"><label>EINFÜHRUNG<textarea id="mission-briefing" rows="3" maxlength="360" placeholder="Wer braucht Hilfe – und warum gerade an diesem Ort?"></textarea></label><label>ABSCHLUSS<textarea id="mission-ending" rows="3" maxlength="360" placeholder="Was hat Noa durch diesen Einsatz erreicht?"></textarea></label></div>
+    </section>
+    <div id="share-view" class="editor-inspector editor-share" data-editor-view="share" hidden>
         <section id="library-section"><h2><span>03</span> MEINE ARENEN</h2><p id="library-count" class="editor-note"></p><label for="arena-library">LOKALE SAMMLUNG</label><select id="arena-library"></select><canvas id="library-preview" width="224" height="128" aria-label="Vorschau der ausgewählten Arena" hidden></canvas><p id="library-summary" class="editor-note"></p>
           <button id="library-open" type="button" disabled>ENTWURF ÖFFNEN</button><button id="library-save" type="button">NEU IN SAMMLUNG SICHERN</button><button id="library-copy" type="button">ALS WEITERE KOPIE SICHERN</button><button id="library-delete" type="button" disabled>EINTRAG ENTFERNEN</button><button id="library-restore" type="button" hidden>ENTFERNTEN EINTRAG WIEDERHERSTELLEN</button>
           <p class="editor-note">Der aktuelle Bauplan wird automatisch gesichert. In der Sammlung behältst du zusätzlich bis zu 24 benannte Entwürfe. Zum Sichern außerhalb dieses Browsers eine Datei exportieren.</p>
@@ -50,17 +64,7 @@
           <p class="editor-note">Die kleine .flucht-arena.json-Datei kannst du verschicken. Empfänger öffnen sie hier im Stellungsbau und starten ein Probespiel. Keine Anmeldung nötig.</p>
           <button id="arena-reset" type="button">LEERER BAUPLAN</button><p class="editor-note">Auch Import und Leeren lassen sich rückgängig machen.</p>
         </section>
-      </aside>
     </div>
-    <section id="mission-settings" class="editor-mission" aria-labelledby="mission-heading">
-      <div class="mission-heading"><div><p class="eyebrow">EINSATZLEITUNG / DEINE GESCHICHTE</p><h2 id="mission-heading">Was steht auf dem Spiel?</h2></div><a href="#arena-canvas">↑ ZUM BAUPLAN</a></div>
-      <div class="mission-settings"><label>EINSATZART<select id="mission-mode"><option value="endless">Fortlaufende Nachtwache</option><option value="custom">Eigener Einsatz mit Abschluss</option></select></label><label>STARTVORRAT · MÜNZEN<input id="mission-coins" type="number" min="12" max="120" value="12"></label><p class="editor-note">Eigene Einsätze haben 1–12 Wellen. Alle Baupläne sind verfügbar; Käufe und Kerne kosten weiterhin Vorräte. Nach der letzten Welle folgt dein Abschluss.</p></div>
-      <div class="mission-story"><label>EINFÜHRUNG<textarea id="mission-briefing" rows="3" maxlength="360" placeholder="Wer braucht Hilfe – und warum gerade an diesem Ort?"></textarea></label><label>ABSCHLUSS<textarea id="mission-ending" rows="3" maxlength="360" placeholder="Was hat Noa durch diesen Einsatz erreicht?"></textarea></label></div>
-      <div class="mission-wave-toolbar"><span id="wave-count"></span><button id="wave-add" type="button" hidden>+ WELLE HINZUFÜGEN</button></div>
-      <div id="mission-waves" class="mission-waves"></div>
-      <p class="editor-note">Gegnerzahl schließt den Boss ein. Formation und Stärke bestimmen Gegnerarten, Leben, Tempo und Eliteeinheiten; die Aufklärung im Spiel zeigt den genauen Mix. Pro Welle kann der Funkauftrag freiwillig oder für den Abschluss nötig sein. Bei einem Pflichtziel bleiben Welle und Wegweiser aktiv, bis das Boot verbunden ist. Eine eigene Welle wird nicht durch einen Risikovertrag verändert.</p>
-      <button id="mission-test" class="primary" type="button">EINSATZ PROBESPIELEN ↗</button>
-    </section>
     <footer class="editor-footer"><span>INSELSTATION NORD / FREIE BAUPLÄNE</span><span><a href="./saves.html">GESAMTE SAMMLUNG SICHERN ↗</a> · <a href="./guide.html#arenen">FELDHANDBUCH</a></span></footer>
   </main>
   <script type="module" src="./src/arena-editor.mjs"></script>

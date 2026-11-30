@@ -5,7 +5,7 @@ Repository zum Informatik Spiel
 
 **[FLUCHT direkt im Browser spielen ↗](https://jonas-a11y.github.io/Spiel-Info-Q11-2022/)**
 
-Die Browser-Fassung **„Flucht — Die letzte Nacht“** erzählt in acht spielbaren Kapiteln von einem zerfallenden Reaktor, radioaktiver Verseuchung und Noas Suche nach ihrer Schwester. Originalfiguren, Energieanzeige und Trommelanimation bleiben erhalten. Neue Schauplätze, schrittweise eingeführte Gegner, vier entwickelbare Waffen, stapelbare Werkstattmodule und freischaltbare Outfits ergänzen die Kampagne. Nach dem Finale folgt die Nachtwache: steigende Gegnerwellen mit Kaufpausen, Barrikaden, automatischen Geschützen, Wettergefahren und speicherbaren Wellenpausen. Ton ist beim ersten Start ausgeschaltet.
+Die Browser-Fassung **„Flucht — Die letzte Nacht“** erzählt in acht spielbaren Kapiteln von einem zerfallenden Reaktor, radioaktiver Verseuchung und Noas Suche nach ihrer Schwester. Originalfiguren, Energieanzeige und Trommelanimation bleiben erhalten. Neue Schauplätze, schrittweise eingeführte Gegner, vier entwickelbare Waffen, stapelbare Werkstattmodule und freischaltbare Outfits ergänzen die Kampagne. Nach dem Finale folgt die Nachtwache: steigende Gegnerwellen mit Kaufpausen, Barrikaden, automatischen Geschützen, Wettergefahren und speicherbaren Wellenpausen. Die Kampagne speichert Ausrüstung und Missionsfortschritt und setzt später am letzten Kontrollpunkt fort. Im Spielstand-Archiv lassen sich alle Stände als Datei sichern, importieren oder mit Bestätigung und Rückgängig zurücksetzen. Ton ist beim ersten Start ausgeschaltet.
 
 Im Repository-Verzeichnis `python3 browser/tools/serve.py` ausführen und anschließend http://localhost:8871/browser/ öffnen. Steuerung, Aufbau und Tests stehen in [browser/README.md](browser/README.md).
 
@@ -17,7 +17,7 @@ Die Browserfassung läuft vollständig als statische Website. Der Workflow [.git
 
 Lokal erzeugt `python3 browser/tools/build_site.py` das Verzeichnis `dist/`. Es enthält Spiel, Editor, [Feldhandbuch](browser/guide.html) und [Spielstand-Archiv](browser/saves.html), ohne Python-Spiel, Tests oder Entwicklungswerkzeuge. Weitere Hinweise zur Veröffentlichung stehen in [browser/README.md](browser/README.md#veröffentlichen-mit-github-pages).
 
-**Vor dem Umzug:** Im lokalen Startmenü „Spielstand & Arenen sichern“ öffnen und die Sicherungsdatei herunterladen. Auf der neuen Adresse dieselbe Datei im Archiv öffnen und nach Prüfung übernehmen. Browser speichern Fortschritt je Adresse; localhost und GitHub Pages teilen ihn nicht automatisch.
+**Vor dem Umzug:** Im lokalen Startmenü „Spielstände verwalten“ öffnen und die Sicherungsdatei herunterladen. Auf der neuen Adresse dieselbe Datei im Archiv öffnen und nach Prüfung übernehmen. Browser speichern Fortschritt je Adresse; localhost und GitHub Pages teilen ihn nicht automatisch.
 
 ## Ausführen
 

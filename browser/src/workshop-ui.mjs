@@ -7,7 +7,6 @@ import { wavePlan, waveRoster } from './endless.mjs';
 import { enemyNotes } from './bestiary.mjs';
 import { operationPlan, nightwatchTransmission, pulseStats } from './nightwatch-ops.mjs';
 import { skins } from './cosmetics.mjs';
-import { nightwatchSaveKey, encodeNightwatch } from './nightwatch-save.mjs';
 import { contracts, contractReward, selectContract, conditionForWave } from './nightwatch-conditions.mjs';
 import { drawTacticalMap } from './nightwatch-ui.mjs';
 const $ = id => document.getElementById(id);
@@ -24,26 +23,22 @@ function towerNumbers(stats) {
     : stats.slow ? ' · ' + number(stats.slow) + ' s Frost' : stats.pierce ? ' · durchschlägt ' + (stats.pierce + 1) + ' Ziele' : '';
   return number(stats.damage) + (stats.shots > 1 ? ' × ' + stats.shots : '') + ' Schaden · ' + number(1 / stats.interval) + '/s · ' + stats.range + ' Reichweite' + effect;
 }
-export function renderWorkshop(game) {
+export function renderWorkshop(game, saveGame) {
   const inv = game.inventory, damageBoost = overdriveMultiplier(game);
   const refresh = () => {
     const active = document.activeElement;
     const key = ['item', 'equip', 'build', 'repair', 'specialize', 'core', 'research', 'site'].find(key => active.dataset[key]);
     const selector = key ? '[data-' + key + '="' + active.dataset[key] + '"]' : active.id ? '#' + active.id : null;
-    renderWorkshop(game);
+    renderWorkshop(game, saveGame);
+    saveGame();
     const replacement = selector && document.querySelector(selector);
     if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
     else if (key && game.endless) document.querySelector('[data-shop-tab="' + (game.shop.tab || 'loadout') + '"]').focus({ preventScroll: true });
   };
   renderNightwatch(game, refresh);
-  $('checkpoint-status').hidden = !game.endless;
+  $('checkpoint-status').hidden = false;
   if (game.level.customArena) {
     $('checkpoint-status').textContent = 'PROBESPIEL · Dein Entwurf ist im Editor gespeichert. Dieser Lauf verändert keine Rekorde oder Nachtwache-Speicherstände.';
-  } else if (game.endless) {
-    try {
-      localStorage.setItem(nightwatchSaveKey, encodeNightwatch(game));
-      $('checkpoint-status').textContent = 'GESICHERT · Diese Wellenpause wird lokal gespeichert, einschließlich deiner Käufe.';
-    } catch { $('checkpoint-status').textContent = 'Speichern ist in diesem Browser nicht verfügbar. Aktuelle Änderungen gehen beim Wechsel zum Startmenü oder beim Schließen des Tabs verloren.'; }
   }
   $('workshop-balance').textContent = 'VORRAT · ' + inv.coins + ' MÜNZEN' + (game.endless ? ' · ' + game.endless.cores + (game.endless.cores === 1 ? ' BAUKERN' : ' BAUKERNE') : '');
   $('workshop-status').textContent = game.notice?.text || 'Käufe gelten für diesen Lauf. Module stapeln sich; Stufe III entwickelt eine Waffe weiter.';
@@ -55,10 +50,18 @@ export function renderWorkshop(game) {
     const heading = node('h3', stats.name);
     card.append(icon, node('span', tier ? 'STUFE ' + tier + ' / 3' : 'NEUE WAFFE', 'micro-label'), heading,
       node('p', weaponNumbers(stats, damageBoost)), node('small', weapon.role));
-    if (tier > 0 && tier < 3) card.append(node('p', 'Nächste Stufe: ' + weaponNumbers(weaponStats(inv, weapon.id, tier + 1), damageBoost), 'next-tier'));
+    if (tier > 0 && tier < 3) {
+      const next = weaponStats(inv, weapon.id, tier + 1);
+      const changes = [number(stats.damage * damageBoost) + ' → ' + number(next.damage * damageBoost) + ' Schaden'];
+      if (stats.magazine !== next.magazine) changes.push(stats.magazine + ' → ' + next.magazine + ' Ladungen');
+      if (stats.pellets !== next.pellets) changes.push(stats.pellets + ' → ' + next.pellets + ' Splitter');
+      if (stats.chain !== next.chain) changes.push(stats.chain + ' → ' + next.chain + ' Kettensprünge');
+      if (stats.pierce !== next.pierce) changes.push('Durchschlägt ein weiteres Ziel');
+      card.append(node('p', 'STUFE ' + (tier + 1) + (tier === 2 ? ' · ' + next.name : '') + '\n' + changes.join(' · '), 'next-tier'));
+    }
     const actions = node('div', '', 'weapon-actions');
     const cost = weaponCost(inv, weapon);
-    const buy = node('button', tier === 3 ? 'VOLL ENTWICKELT' : (tier ? 'AUFWERTEN' : 'KAUFEN') + ' · ' + cost + ' ◈');
+    const buy = node('button', tier === 3 ? 'VOLL ENTWICKELT' : (tier ? 'AUFWERTEN' : 'KAUFEN') + ' · ' + cost + ' ◈' + (inv.coins < cost ? ' · ' + (cost - inv.coins) + ' FEHLEN' : ''));
     buy.dataset.item = weapon.id; buy.disabled = tier === 3 || inv.coins < cost;
     buy.onclick = () => { buyItem(game, weapon.id); refresh(); };
     actions.append(buy);
@@ -73,7 +76,8 @@ export function renderWorkshop(game) {
     const count = inv[item.id], sold = game.shop.sold.includes(item.id), cost = moduleCost(inv, item);
     const button = node('button'); button.dataset.item = item.id;
     button.append(node('span', item.name + ' · ' + count + '/' + item.max), node('small', item.description),
-      node('b', sold ? 'VERGRIFFEN' : count >= item.max ? 'MAXIMAL' : cost + ' ◈'));
+      node('small', count >= item.max ? 'Alle Stapel eingebaut.' : 'Nach Kauf: ' + (count + 1) + ' / ' + item.max + ' Stapel'),
+      node('b', sold ? 'VERGRIFFEN' : count >= item.max ? 'MAXIMAL' : cost + ' ◈' + (inv.coins < cost ? '\n' + (cost - inv.coins) + ' fehlen' : '')));
     button.disabled = sold || count >= item.max || inv.coins < cost;
     button.onclick = () => { buyItem(game, item.id); refresh(); }; return button;
   }));
